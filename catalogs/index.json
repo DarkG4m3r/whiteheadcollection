@@ -1,5 +1,22 @@
 [
  {
+  "id": "topps-ucc-2025-26",
+  "cat": "fussball",
+  "year": "2025-26",
+  "name": "Topps UEFA Club Competitions",
+  "full": "2025-26 Topps UEFA Club Competitions",
+  "short": "TOP",
+  "color": "#1E8C6E",
+  "parts": [
+   {
+    "id": "base",
+    "name": "Base Set",
+    "group": "Hauptset",
+    "count": 200
+   }
+  ]
+ },
+ {
   "id": "topps-chrome-ucc-2025-26",
   "cat": "fussball",
   "year": "2025-26",
@@ -7,6 +24,23 @@
   "full": "2025-26 Topps Chrome UEFA Club Competitions",
   "short": "TC",
   "color": "#5B8CFF",
+  "parts": [
+   {
+    "id": "base",
+    "name": "Base Set",
+    "group": "Hauptset",
+    "count": 200
+   }
+  ]
+ },
+ {
+  "id": "topps-ucc-2024-25",
+  "cat": "fussball",
+  "year": "2024-25",
+  "name": "Topps UEFA Club Competitions",
+  "full": "2024-25 Topps UEFA Club Competitions",
+  "short": "TOP",
+  "color": "#1E8C6E",
   "parts": [
    {
     "id": "base",
@@ -51,6 +85,23 @@
   ]
  },
  {
+  "id": "topps-ucc-2023-24",
+  "cat": "fussball",
+  "year": "2023-24",
+  "name": "Topps UEFA Club Competitions",
+  "full": "2023-24 Topps UEFA Club Competitions",
+  "short": "TOP",
+  "color": "#1E8C6E",
+  "parts": [
+   {
+    "id": "base",
+    "name": "Base Set",
+    "group": "Hauptset",
+    "count": 200
+   }
+  ]
+ },
+ {
   "id": "topps-sapphire-ucc-2023-24",
   "cat": "fussball",
   "year": "2023-24",
@@ -85,6 +136,23 @@
   ]
  },
  {
+  "id": "topps-ucc-2022-23",
+  "cat": "fussball",
+  "year": "2022-23",
+  "name": "Topps UEFA Club Competitions",
+  "full": "2022-23 Topps UEFA Club Competitions",
+  "short": "TOP",
+  "color": "#1E8C6E",
+  "parts": [
+   {
+    "id": "base",
+    "name": "Base Set",
+    "group": "Hauptset",
+    "count": 200
+   }
+  ]
+ },
+ {
   "id": "topps-sapphire-ucc-2022-23",
   "cat": "fussball",
   "year": "2022-23",
@@ -109,6 +177,23 @@
   "full": "2022-23 Topps Chrome UEFA Club Competitions",
   "short": "TC",
   "color": "#5B8CFF",
+  "parts": [
+   {
+    "id": "base",
+    "name": "Base Set",
+    "group": "Hauptset",
+    "count": 200
+   }
+  ]
+ },
+ {
+  "id": "topps-ucc-2021-22",
+  "cat": "fussball",
+  "year": "2021-22",
+  "name": "Topps UEFA Champions League",
+  "full": "2021-22 Topps UEFA Champions League",
+  "short": "TOP",
+  "color": "#1E8C6E",
   "parts": [
    {
     "id": "base",
