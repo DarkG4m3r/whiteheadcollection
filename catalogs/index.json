@@ -45,5 +45,90 @@
     "count": 66
    }
   ]
+ },
+ {
+  "id": "topps-chrome-f1-2024",
+  "cat": "f1",
+  "year": "2024",
+  "name": "Topps Chrome F1",
+  "full": "2024 Topps Chrome Formula 1",
+  "short": "TC",
+  "color": "#9B4DCA",
+  "parts": [
+   {
+    "id": "base",
+    "name": "Base Set",
+    "group": "Hauptset",
+    "count": 200
+   }
+  ]
+ },
+ {
+  "id": "topps-chrome-f1-2023",
+  "cat": "f1",
+  "year": "2023",
+  "name": "Topps Chrome F1",
+  "full": "2023 Topps Chrome Formula 1",
+  "short": "TC",
+  "color": "#9B4DCA",
+  "parts": [
+   {
+    "id": "base",
+    "name": "Base Set",
+    "group": "Hauptset",
+    "count": 200
+   }
+  ]
+ },
+ {
+  "id": "topps-chrome-f1-2022",
+  "cat": "f1",
+  "year": "2022",
+  "name": "Topps Chrome F1",
+  "full": "2022 Topps Chrome Formula 1",
+  "short": "TC",
+  "color": "#9B4DCA",
+  "parts": [
+   {
+    "id": "base",
+    "name": "Base Set",
+    "group": "Hauptset",
+    "count": 200
+   }
+  ]
+ },
+ {
+  "id": "topps-chrome-f1-2021",
+  "cat": "f1",
+  "year": "2021",
+  "name": "Topps Chrome F1",
+  "full": "2021 Topps Chrome Formula 1",
+  "short": "TC",
+  "color": "#9B4DCA",
+  "parts": [
+   {
+    "id": "base",
+    "name": "Base Set",
+    "group": "Hauptset",
+    "count": 175
+   }
+  ]
+ },
+ {
+  "id": "topps-chrome-f1-2020",
+  "cat": "f1",
+  "year": "2020",
+  "name": "Topps Chrome F1",
+  "full": "2020 Topps Chrome Formula 1",
+  "short": "TC",
+  "color": "#9B4DCA",
+  "parts": [
+   {
+    "id": "base",
+    "name": "Base Set",
+    "group": "Hauptset",
+    "count": 200
+   }
+  ]
  }
 ]

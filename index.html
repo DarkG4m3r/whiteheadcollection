@@ -15,7 +15,8 @@
 <style>
 :root{--bg:#0F0D0D;--card:#161920;--line:#232731;--line2:#2E3340;--ink:#F2F3F5;--mute:#9AA0AB;--acc:#5CC8C8;--accInk:#062221;--pur:#9B4DCA;--up:#3DD68C;--down:#FF8A7A;--st:env(safe-area-inset-top);--sb:env(safe-area-inset-bottom)}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 Inter,system-ui,sans-serif;overscroll-behavior-y:none}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+html,body{margin:0;min-height:100%;min-height:100dvh;background:var(--bg);color:var(--ink);font:15px/1.45 Inter,system-ui,sans-serif;overscroll-behavior-y:none}
 h1,h2,h3,.num{font-family:'Space Grotesk',Inter,sans-serif;margin:0}
 h1{font-size:27px;font-weight:700}h2{font-size:18px}
 button,input,select,textarea{font:inherit;color:inherit}
@@ -28,7 +29,7 @@ a{color:var(--acc);text-decoration:none}
 .btn.sm{height:36px;padding:0 12px;font-size:13px;border-radius:10px}
 .btn.danger{background:transparent;border:1px solid #5a2a2a;color:var(--down)}
 .btn:disabled{opacity:.45}
-.wrap{padding:calc(var(--st) + 18px) 16px calc(110px + var(--sb));display:flex;flex-direction:column;gap:14px;max-width:640px;margin:0 auto}
+.wrap{padding:calc(var(--st) + 14px) max(16px, env(safe-area-inset-left)) calc(118px + var(--sb)) max(16px, env(safe-area-inset-right));display:flex;flex-direction:column;gap:14px;max-width:640px;margin:0 auto}
 .box{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px}
 .row{display:flex;gap:10px;align-items:center}.sb{justify-content:space-between}.col{display:flex;flex-direction:column;gap:8px}
 .mute{color:var(--mute)}.small{font-size:12px}.up{color:var(--up)}.down{color:var(--down)}
@@ -51,19 +52,20 @@ a{color:var(--acc);text-decoration:none}
 .tile .qty{position:absolute;top:4px;right:4px;background:var(--acc);color:var(--accInk);font:700 10px Inter;border-radius:6px;padding:1px 5px}
 .list .it{display:flex;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid #1E222A;width:100%;text-align:left}
 .thumb{width:44px;height:62px;border-radius:5px;object-fit:cover;background:#262A33;flex:none}
-nav{position:fixed;left:0;right:0;bottom:0;background:#12141A;border-top:1px solid var(--line);display:flex;justify-content:space-around;align-items:flex-start;padding:8px 0 calc(8px + var(--sb));z-index:5}
+nav{position:fixed;left:0;right:0;bottom:0;background:#141418;border-top:1px solid var(--line);display:flex;justify-content:space-around;align-items:flex-start;padding:8px 0 max(10px, var(--sb));z-index:5}
+#topbar{position:fixed;top:0;left:0;right:0;height:var(--st);background:var(--bg);z-index:6}
 nav button{width:64px;display:flex;flex-direction:column;align-items:center;gap:3px;color:var(--mute);font-size:11px}
 nav button.on{color:var(--acc);font-weight:600}
 nav .fab{width:58px;height:58px;margin-top:-24px;border-radius:29px;background:var(--acc);color:var(--accInk);justify-content:center;box-shadow:0 6px 18px rgba(92,200,200,.35)}
 .back{display:flex;align-items:center;gap:4px;font-weight:500;min-height:40px;color:var(--acc)}
 .sheetbg{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:20;display:flex;align-items:flex-end;justify-content:center}
-.sheet{background:#12141A;border-top:1px solid var(--line);border-radius:22px 22px 0 0;width:100%;max-width:640px;max-height:92vh;overflow:auto;padding:12px 18px calc(24px + var(--sb));display:flex;flex-direction:column;gap:12px}
+.sheet{background:#141418;border-top:1px solid var(--line);border-radius:22px 22px 0 0;width:100%;max-width:640px;max-height:calc(100vh - var(--st) - 12px);max-height:calc(100dvh - var(--st) - 12px);overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:12px 18px calc(24px + var(--sb));display:flex;flex-direction:column;gap:12px}
 .grip{width:40px;height:5px;border-radius:3px;background:#3A404C;align-self:center}
 .chips{display:flex;gap:6px;flex-wrap:wrap}
 .chips button{height:36px;padding:0 12px;border-radius:10px;border:1px solid var(--line2);color:#C9CDD4;font-size:13px;font-weight:500}
 .chips button.on{border-color:var(--acc);background:rgba(92,200,200,.12);color:var(--acc);font-weight:600}
 label.f{display:flex;flex-direction:column;gap:5px;font-size:12px;color:var(--mute)}
-.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(100px + var(--sb));background:#2A2F3A;padding:10px 16px;border-radius:12px;z-index:30;font-size:14px;max-width:90vw}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(96px + var(--sb));background:#2A2F3A;padding:10px 16px;border-radius:12px;z-index:30;font-size:14px;max-width:90vw}
 .stat{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;border-top:1px solid var(--line);padding-top:10px}
 .stat b{display:block;font-size:14px}.stat span{font-size:11px;color:var(--mute)}
 .hero{width:100%;max-width:260px;border-radius:12px;display:block;margin:0 auto;background:#222}
@@ -85,6 +87,7 @@ svg.chart{width:100%;height:100px;display:block}
 </head>
 <body>
 <div id="splash" aria-hidden="true"><img src="logo.png" alt=""><div class="t">WHITEHEAD COLLECTION</div></div>
+<div id="topbar"></div>
 <main id="app"><div class="wrap"><h1>WhiteHeadCollection</h1><p class="mute">Lädt…</p></div></main>
 <nav id="nav"></nav>
 <div id="sheet"></div>
@@ -576,7 +579,7 @@ function renderSetList() {
   const list = all.filter((x) => (!NC.year || NC.year === 'Alle' || x.year === NC.year) && (!q || (x.full + ' ' + x.name).toLowerCase().includes(q)));
   const by = {}; list.forEach((x) => { (by[x.year] = by[x.year] || []).push(x); });
   const owned = new Set(S.colls.map((c) => c.catId).filter(Boolean));
-  l.innerHTML = Object.keys(by).sort().reverse().map((y) => `<div class="small mute" style="font-weight:600;padding-top:6px">${y}</div>` + by[y].map((x) => `<button class="coll" data-act="ncCatSet" data-id="${esc(x.id)}"><span class="badge" style="background:${esc(x.color)};color:#fff">${esc(x.short)}</span><span style="flex:1"><b style="font-size:15px">${esc(x.name)}</b><br><span class="small mute">${x.parts[0].count} Base · ${x.parts.length} Teil-Sets</span></span>${owned.has(x.id) ? '<span class="small up" style="font-weight:600">Aktiv</span>' : ''}${chev}</button>`).join('')).join('')
+  l.innerHTML = Object.keys(by).sort().reverse().map((y) => `<div class="small mute" style="font-weight:600;padding-top:6px">${y}</div>` + by[y].map((x) => `<button class="coll" data-act="ncCatSet" data-id="${esc(x.id)}"><span class="badge" style="background:${esc(x.color)};color:#fff">${esc(x.short)}</span><span style="flex:1"><b style="font-size:15px">${esc(x.name)}</b><br><span class="small mute">${x.parts.length > 1 ? x.parts[0].count + ' Base · ' + x.parts.length + ' Teil-Sets' : x.parts[0].count + ' Karten · Base Set'}</span></span>${owned.has(x.id) ? '<span class="small up" style="font-weight:600">Aktiv</span>' : ''}${chev}</button>`).join('')).join('')
     || `<div class="box empty small">Für ${CATS.find((k) => k.id === NC.cat).name} gibt es noch keine fertigen Kataloge.<br>Sag Bescheid, welche Sets du brauchst – oder lege eine eigene Liste an.<br><br><button class="btn sec sm" data-act="ncCustom">Eigene Liste</button></div>`;
 }
 document.addEventListener('change', (e) => { if (e.target.id === 'nclang') { NC.lang = e.target.value; newCollSheet(); } });
@@ -604,7 +607,7 @@ const ACT = {
   ncYear: (d) => { NC.year = d.y; renderSetList(); },
   ncColor: (d) => { NC.color = d.c; newCollSheet(); },
   ncColorEdit: (d) => { NC.color = d.c; document.querySelectorAll('[data-act=ncColorEdit]').forEach((b) => { b.style.borderColor = b.dataset.c === d.c ? '#fff' : 'transparent'; }); },
-  ncCatSet: async (d) => { NC.step = 'parts'; NC.catData = null; newCollSheet(); try { NC.catData = await loadCat(d.id); NC.sel = { [NC.catData.parts[0].id]: true }; } catch (e) { toast('Checkliste konnte nicht geladen werden'); NC.step = 'sets'; } newCollSheet(); },
+  ncCatSet: async (d) => { NC.step = 'parts'; NC.catData = null; newCollSheet(); try { NC.catData = await loadCat(d.id); NC.sel = { [NC.catData.parts[0].id]: true }; if (NC.catData.parts.length === 1) { ACT.ncCreate(); return; } } catch (e) { toast('Checkliste konnte nicht geladen werden'); NC.step = 'sets'; } newCollSheet(); },
   ncPart: (d) => { NC.sel[d.p] = !NC.sel[d.p]; newCollSheet(); },
   ncCreate: () => {
     const d = NC.catData; const ps = d.parts.filter((p) => NC.sel[p.id]).map((p) => ({ id: p.id, name: p.name, group: p.group, cards: p.cards }));
