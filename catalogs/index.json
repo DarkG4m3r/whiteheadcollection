@@ -1,5 +1,209 @@
 [
  {
+  "id": "topps-chrome-ucc-2025-26",
+  "cat": "fussball",
+  "year": "2025-26",
+  "name": "Topps Chrome UCC",
+  "full": "2025-26 Topps Chrome UEFA Club Competitions",
+  "short": "TC",
+  "color": "#5B8CFF",
+  "parts": [
+   {
+    "id": "base",
+    "name": "Base Set",
+    "group": "Hauptset",
+    "count": 200
+   }
+  ]
+ },
+ {
+  "id": "topps-sapphire-ucc-2024-25",
+  "cat": "fussball",
+  "year": "2024-25",
+  "name": "Topps Sapphire UCC",
+  "full": "2024-25 Topps Chrome Sapphire Edition UEFA Club Competitions",
+  "short": "SAP",
+  "color": "#2D6BE0",
+  "parts": [
+   {
+    "id": "base",
+    "name": "Base Set",
+    "group": "Hauptset",
+    "count": 200
+   }
+  ]
+ },
+ {
+  "id": "topps-chrome-ucc-2024-25",
+  "cat": "fussball",
+  "year": "2024-25",
+  "name": "Topps Chrome UCC",
+  "full": "2024-25 Topps Chrome UEFA Club Competitions",
+  "short": "TC",
+  "color": "#5B8CFF",
+  "parts": [
+   {
+    "id": "base",
+    "name": "Base Set",
+    "group": "Hauptset",
+    "count": 200
+   }
+  ]
+ },
+ {
+  "id": "topps-sapphire-ucc-2023-24",
+  "cat": "fussball",
+  "year": "2023-24",
+  "name": "Topps Sapphire UCC",
+  "full": "2023-24 Topps Chrome Sapphire Edition UEFA Club Competitions",
+  "short": "SAP",
+  "color": "#2D6BE0",
+  "parts": [
+   {
+    "id": "base",
+    "name": "Base Set",
+    "group": "Hauptset",
+    "count": 200
+   }
+  ]
+ },
+ {
+  "id": "topps-chrome-ucc-2023-24",
+  "cat": "fussball",
+  "year": "2023-24",
+  "name": "Topps Chrome UCC",
+  "full": "2023-24 Topps Chrome UEFA Club Competitions",
+  "short": "TC",
+  "color": "#5B8CFF",
+  "parts": [
+   {
+    "id": "base",
+    "name": "Base Set",
+    "group": "Hauptset",
+    "count": 200
+   }
+  ]
+ },
+ {
+  "id": "topps-sapphire-ucc-2022-23",
+  "cat": "fussball",
+  "year": "2022-23",
+  "name": "Topps Sapphire UCC",
+  "full": "2022-23 Topps Chrome Sapphire Edition UEFA Club Competitions",
+  "short": "SAP",
+  "color": "#2D6BE0",
+  "parts": [
+   {
+    "id": "base",
+    "name": "Base Set",
+    "group": "Hauptset",
+    "count": 200
+   }
+  ]
+ },
+ {
+  "id": "topps-chrome-ucc-2022-23",
+  "cat": "fussball",
+  "year": "2022-23",
+  "name": "Topps Chrome UCC",
+  "full": "2022-23 Topps Chrome UEFA Club Competitions",
+  "short": "TC",
+  "color": "#5B8CFF",
+  "parts": [
+   {
+    "id": "base",
+    "name": "Base Set",
+    "group": "Hauptset",
+    "count": 200
+   }
+  ]
+ },
+ {
+  "id": "topps-sapphire-ucc-2021-22",
+  "cat": "fussball",
+  "year": "2021-22",
+  "name": "Topps Sapphire UCL",
+  "full": "2021-22 Topps Chrome Sapphire Edition UEFA Champions League",
+  "short": "SAP",
+  "color": "#2D6BE0",
+  "parts": [
+   {
+    "id": "base",
+    "name": "Base Set",
+    "group": "Hauptset",
+    "count": 200
+   }
+  ]
+ },
+ {
+  "id": "topps-chrome-ucc-2021-22",
+  "cat": "fussball",
+  "year": "2021-22",
+  "name": "Topps Chrome UCL",
+  "full": "2021-22 Topps Chrome UEFA Champions League",
+  "short": "TC",
+  "color": "#5B8CFF",
+  "parts": [
+   {
+    "id": "base",
+    "name": "Base Set",
+    "group": "Hauptset",
+    "count": 200
+   }
+  ]
+ },
+ {
+  "id": "topps-sapphire-ucc-2020-21",
+  "cat": "fussball",
+  "year": "2020-21",
+  "name": "Topps Sapphire UCL",
+  "full": "2020-21 Topps Chrome Sapphire Edition UEFA Champions League",
+  "short": "SAP",
+  "color": "#2D6BE0",
+  "parts": [
+   {
+    "id": "base",
+    "name": "Base Set",
+    "group": "Hauptset",
+    "count": 100
+   }
+  ]
+ },
+ {
+  "id": "topps-chrome-ucc-2020-21",
+  "cat": "fussball",
+  "year": "2020-21",
+  "name": "Topps Chrome UCL",
+  "full": "2020-21 Topps Chrome UEFA Champions League",
+  "short": "TC",
+  "color": "#5B8CFF",
+  "parts": [
+   {
+    "id": "base",
+    "name": "Base Set",
+    "group": "Hauptset",
+    "count": 100
+   }
+  ]
+ },
+ {
+  "id": "topps-sapphire-f1-2025",
+  "cat": "f1",
+  "year": "2025",
+  "name": "Topps Chrome Sapphire F1",
+  "full": "2025 Topps Chrome Sapphire Edition Formula 1",
+  "short": "SAP",
+  "color": "#2D6BE0",
+  "parts": [
+   {
+    "id": "base",
+    "name": "Base Set",
+    "group": "Hauptset",
+    "count": 200
+   }
+  ]
+ },
+ {
   "id": "topps-chrome-f1-2025",
   "cat": "f1",
   "year": "2025",
@@ -47,6 +251,23 @@
   ]
  },
  {
+  "id": "topps-sapphire-f1-2024",
+  "cat": "f1",
+  "year": "2024",
+  "name": "Topps Chrome Sapphire F1",
+  "full": "2024 Topps Chrome Sapphire Edition Formula 1",
+  "short": "SAP",
+  "color": "#2D6BE0",
+  "parts": [
+   {
+    "id": "base",
+    "name": "Base Set",
+    "group": "Hauptset",
+    "count": 200
+   }
+  ]
+ },
+ {
   "id": "topps-chrome-f1-2024",
   "cat": "f1",
   "year": "2024",
@@ -54,6 +275,23 @@
   "full": "2024 Topps Chrome Formula 1",
   "short": "TC",
   "color": "#9B4DCA",
+  "parts": [
+   {
+    "id": "base",
+    "name": "Base Set",
+    "group": "Hauptset",
+    "count": 200
+   }
+  ]
+ },
+ {
+  "id": "topps-sapphire-f1-2023",
+  "cat": "f1",
+  "year": "2023",
+  "name": "Topps Chrome Sapphire F1",
+  "full": "2023 Topps Chrome Sapphire Edition Formula 1",
+  "short": "SAP",
+  "color": "#2D6BE0",
   "parts": [
    {
     "id": "base",
@@ -81,6 +319,23 @@
   ]
  },
  {
+  "id": "topps-sapphire-f1-2022",
+  "cat": "f1",
+  "year": "2022",
+  "name": "Topps Chrome Sapphire F1",
+  "full": "2022 Topps Chrome Sapphire Edition Formula 1",
+  "short": "SAP",
+  "color": "#2D6BE0",
+  "parts": [
+   {
+    "id": "base",
+    "name": "Base Set",
+    "group": "Hauptset",
+    "count": 200
+   }
+  ]
+ },
+ {
   "id": "topps-chrome-f1-2022",
   "cat": "f1",
   "year": "2022",
@@ -98,6 +353,23 @@
   ]
  },
  {
+  "id": "topps-sapphire-f1-2021",
+  "cat": "f1",
+  "year": "2021",
+  "name": "Topps Chrome Sapphire F1",
+  "full": "2021 Topps Chrome Sapphire Edition Formula 1",
+  "short": "SAP",
+  "color": "#2D6BE0",
+  "parts": [
+   {
+    "id": "base",
+    "name": "Base Set",
+    "group": "Hauptset",
+    "count": 175
+   }
+  ]
+ },
+ {
   "id": "topps-chrome-f1-2021",
   "cat": "f1",
   "year": "2021",
@@ -111,6 +383,23 @@
     "name": "Base Set",
     "group": "Hauptset",
     "count": 175
+   }
+  ]
+ },
+ {
+  "id": "topps-sapphire-f1-2020",
+  "cat": "f1",
+  "year": "2020",
+  "name": "Topps Chrome Sapphire F1",
+  "full": "2020 Topps Chrome Sapphire Edition Formula 1",
+  "short": "SAP",
+  "color": "#2D6BE0",
+  "parts": [
+   {
+    "id": "base",
+    "name": "Base Set",
+    "group": "Hauptset",
+    "count": 200
    }
   ]
  },
