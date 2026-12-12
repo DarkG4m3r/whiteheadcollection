@@ -74,8 +74,9 @@ svg.chart{width:100%;height:100px;display:block}
 :focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 #splash{position:fixed;inset:0;z-index:50;background:#0F0D0D;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;animation:spOut .45s ease-in 1.75s forwards}
 #splash img{width:min(64vw,280px);border-radius:50%;animation:spIn 1.1s cubic-bezier(.2,.9,.25,1.2) both,spGlow 1.6s ease-in-out .3s both}
+#splash.gone{display:none}
 #splash .t{font:700 15px 'Space Grotesk',sans-serif;letter-spacing:.04em;color:#5CC8C8;opacity:0;animation:spTxt .6s ease-out .75s forwards}
-@keyframes spIn{0%{transform:scale(.35) rotate(-12deg);opacity:0;filter:blur(8px)}70%{opacity:1;filter:blur(0)}100%{transform:scale(1) rotate(0)}}
+@keyframes spIn{0%{transform:scale(.35) rotate(-12deg);opacity:0}70%{opacity:1}100%{transform:none}}
 @keyframes spGlow{0%,100%{box-shadow:0 0 0 rgba(155,77,202,0)}50%{box-shadow:0 0 60px rgba(155,77,202,.55),0 0 120px rgba(92,200,200,.25)}}
 @keyframes spTxt{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 @keyframes spOut{to{opacity:0;visibility:hidden}}
@@ -95,6 +96,7 @@ svg.chart{width:100%;height:100px;display:block}
 <input type="file" id="imp" accept="application/json,.json" hidden>
 <script>
 {
+const APP_VERSION = '2026-12-12c';
 const API = 'https://api.tcgdex.net/v2/';
 const OCR_SRC = 'https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js';
 const GRADES = ['Raw', 'PSA 10', 'PSA 9', 'PSA 8', 'BGS 9.5', 'CGC 10', 'SGC 10', 'Andere'];
@@ -722,6 +724,7 @@ const ACT = {
   importData: () => $('#imp').click(),
   aiSave: () => { S.set.aiKey = $('#aiKey').value.trim(); S.set.aiModel = $('#aiModel').value.trim() || 'gpt-5-mini'; save(); toast(S.set.aiKey ? 'KI-Erkennung aktiv' : 'Gespeichert'); render(); },
   aiDel: () => { S.set.aiKey = ''; save(); toast('Schlüssel entfernt'); render(); },
+  reloadApp: () => { location.replace(location.pathname + '?v=' + Date.now()); },
   toggleOcr: () => { S.set.ocr = !S.set.ocr; save(); render(); },
   wipe: () => sheet(`<h2>Alles löschen?</h2><div class="mute">Alle Kollektionen, Karten, Fotos und Preise auf diesem Gerät werden gelöscht. Vorher ein Backup machen!</div><button class="btn danger" data-act="wipeYes">Alles löschen</button><button class="btn sec" data-act="closeSheet">Abbrechen</button>`),
   wipeYes: async () => { S = { colls: [], items: [], prices: {}, sales: {}, snaps: [], wish: [], set: { ocr: true, lang: 'de', lastColl: null } }; Object.keys(photos).forEach((k) => delete photos[k]); await idb.tx('photos', 'readwrite', (s) => s.clear()); save(); closeSheet(); go({ tab: 'home' }); }
@@ -843,6 +846,7 @@ function viewProfil() {
   <div class="box col"><div class="row sb"><span><b>Texterkennung ohne KI</b><br><span class="small mute">Kostenlos im Browser; wird genutzt, wenn kein KI-Schlüssel gesetzt ist oder die KI ausfällt</span></span><button class="btn sm ${S.set.ocr ? '' : 'sec'}" data-act="toggleOcr">${S.set.ocr ? 'An' : 'Aus'}</button></div></div>
   <div class="box col small mute"><b style="color:var(--ink);font-size:14px">Datenquellen</b>Pokémon-Kataloge &amp; Preise: TCGdex (Cardmarket-Daten, kostenlos). Topps/eigene: Median deiner letzten 5 eingetragenen Verkäufe je Zustand. Sammlungswert wird einmal täglich gespeichert, sobald du die App öffnest.</div>
   <div class="box col small mute"><b style="color:var(--ink);font-size:14px">Als App installieren</b>WhiteHeadCollection in Safari öffnen: Teilen-Knopf → „Zum Home-Bildschirm“.</div>
+  <div class="box row sb"><span class="small mute">Version ${APP_VERSION}</span><button class="btn sec sm" data-act="reloadApp">App neu laden</button></div>
   <button class="btn danger" data-act="wipe">Alle Daten löschen</button>`;
 }
 
@@ -855,7 +859,7 @@ function viewProfil() {
     if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
   } catch (e) { toast('Lokaler Speicher nicht verfügbar – Daten werden nicht gespeichert'); }
   snapshot(); save(); render();
-  setTimeout(() => { const sp = $('#splash'); if (sp) sp.remove(); }, 2300);
+  setTimeout(() => { const sp = $('#splash'); if (sp) { sp.classList.add('gone'); sp.remove(); } }, 2300);
 })();
 }
 </script>
