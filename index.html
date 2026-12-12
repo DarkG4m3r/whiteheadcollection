@@ -154,7 +154,8 @@ const ICON = {
 };
 
 /* ---------- Werte ---------- */
-function cardKey(c, no) { return c.kind === 'pokemon' ? null : c.id + ':' + no; }
+function cardKey(c, no, part) { return c.kind === 'pokemon' ? null : (part && part !== 'base' ? c.id + ':' + part + ':' + no : c.id + ':' + no); }
+function parts(c) { if (c.kind === 'pokemon') return [{ id: 'base', name: 'Set', cards: c.cards || [] }]; return c.parts || [{ id: 'base', name: 'Checkliste', cards: c.checklist || [] }]; }
 function estimate(k) {
   const s = (S.sales[k] || []).slice().sort((a, b) => b.d.localeCompare(a.d)).slice(0, 5).map((x) => x.p);
   return median(s);
@@ -254,7 +255,7 @@ function collStats(c) {
 }
 function collRow(c) {
   const st = collStats(c);
-  const badge = c.logo ? `<span class="badge"><img src="${esc(c.logo)}.png" alt=""></span>` : `<span class="badge" style="background:${esc(c.color)};color:#111">${esc(c.name.slice(0, 3).toUpperCase())}</span>`;
+  const badge = c.logo ? `<span class="badge"><img src="${esc(c.logo)}.png" alt=""></span>` : `<span class="badge" style="background:${esc(c.color)};color:#111">${esc(c.short || c.name.replace(/^\d{4}\s+/, '').slice(0, 3).toUpperCase())}</span>`;
   return `<button class="coll" data-act="openColl" data-id="${c.id}">${badge}<span style="flex:1" class="col"><span class="row sb" style="font-weight:600;font-size:14px"><span>${esc(c.name)}</span><span>${eur(st.val)}</span></span><span class="bar"><i style="width:${st.pct}%;background:${esc(c.color)}"></i></span><span class="small mute">${st.uniq} / ${c.total || '?'} Karten · ${Math.max(0, (c.total || 0) - st.uniq)} fehlen</span></span></button>`;
 }
 
@@ -284,40 +285,49 @@ function viewColls() {
   return `<div class="row sb"><h1>Katalog</h1><button class="btn sm" data-act="newColl">+ Kollektion</button></div>
   ${S.colls.length ? `<div class="col" style="gap:10px">${S.colls.map(collRow).join('')}</div>` : `<div class="box empty">Lege eine Kollektion an: ein Pokémon-Set (Katalog wird automatisch geladen) oder eine eigene, z. B. Topps Fußball / F1 mit Checkliste.</div>`}`;
 }
-function setCards(c) {
-  if (c.kind === 'pokemon') return c.cards || [];
-  return c.checklist || [];
-}
+function curPart(c) { const ps = parts(c); return ps.find((p) => p.id === V.part) || ps[0]; }
+function setCards(c) { const p = curPart(c); return (p.cards || []).map((x) => ({ ...x, k: c.kind === 'pokemon' ? x.k : cardKey(c, x.no, p.id), part: p.id })); }
 function viewSet() {
   const c = coll(V.coll); if (!c) return '';
-  const st = collStats(c); const owned = {};
-  st.its.forEach((i) => { owned[i.k] = (owned[i.k] || 0) + (i.qty || 1); });
+  const st = collStats(c); const owned = {}; const ownVar = {};
+  st.its.forEach((i) => { owned[i.k] = (owned[i.k] || 0) + (i.qty || 1); if (!ownVar[i.k]) ownVar[i.k] = [i.variant, i.grade !== 'Raw' ? i.grade : ''].filter(Boolean).join(' · ') || 'Base'; });
   const firstPhoto = {}; st.its.forEach((i) => { if (!firstPhoto[i.k] && photos[i.id]) firstPhoto[i.k] = photos[i.id]; });
-  let cards = setCards(c).map((x) => ({ ...x, k: c.kind === 'pokemon' ? x.k : cardKey(c, x.no) }));
+  const ps = parts(c); const cp = curPart(c);
+  let cards = setCards(c);
+  const partTot = cards.length; const partOwn = cards.filter((x) => owned[x.k]).length;
   const missing = cards.filter((x) => !owned[x.k]);
   const q = V.q.trim().toLowerCase();
   if (V.filter === 'own') cards = cards.filter((x) => owned[x.k]); else if (V.filter === 'miss') cards = cards.filter((x) => !owned[x.k]);
-  if (q) cards = cards.filter((x) => (x.name || '').toLowerCase().includes(q) || String(x.no).toLowerCase() === q);
+  if (q) cards = cards.filter((x) => (x.name || '').toLowerCase().includes(q) || (x.team || '').toLowerCase().includes(q) || String(x.no).toLowerCase() === q);
   let missCost = 0, known = 0;
   missing.forEach((x) => { const v = c.kind === 'pokemon' ? S.prices[x.k]?.v : estimate(x.k); if (v != null) { missCost += v; known++; } });
-  const tiles = cards.slice(0, 400).map((x) => {
-    const o = owned[x.k]; const img = firstPhoto[x.k] || imgUrl(x.img);
-    return `<button class="tile ${o ? 'own' : 'miss'}" data-act="tile" data-k="${esc(x.k)}">${img ? `<img loading="lazy" src="${esc(img)}" alt="">` : ''}${o > 1 ? `<span class="qty">${o}×</span>` : ''}<span class="lab">#${esc(x.no)}<br>${esc(x.name || '')}</span></button>`;
-  }).join('');
-  const tot = setCards(c).length;
+  const wished = new Set(S.wish.filter((w) => !w.done).map((w) => w.k));
+  const asList = S.set.catView === 'list';
+  const body = asList
+    ? `<div class="list">${cards.slice(0, 600).map((x) => { const o = owned[x.k]; const pv = c.kind === 'pokemon' ? S.prices[x.k]?.v : estimate(x.k); const w = wished.has(x.k);
+        return `<div class="it" style="gap:10px"><span class="num" style="width:44px;text-align:right;font-size:12px;color:var(--mute);flex:none">${esc(x.no)}</span>
+        <button data-act="tile" data-k="${esc(x.k)}" style="flex:1;text-align:left"><b style="font-size:14px;font-weight:${o ? 600 : 500};color:${o ? 'var(--ink)' : '#A8ADB6'}">${esc(x.name || '–')}</b>${x.team ? `<br><span class="small mute">${esc(x.team)}</span>` : ''}</button>
+        ${o ? `<span class="small mute">${esc(ownVar[x.k])}${o > 1 ? ' · ' + o + '×' : ''}</span><span class="chk on" style="width:26px;height:26px;border-radius:13px">✓</span>`
+            : `<span class="small mute">${pv != null ? eur(pv) : ''}</span><button class="chk" style="${w ? 'background:var(--pur);border-color:var(--pur);color:#fff' : 'color:var(--mute)'}" data-act="wishToggle" data-k="${esc(x.k)}" aria-label="${w ? 'Von Einkaufsliste entfernen' : 'Auf Einkaufsliste'}">${ICON.cart.replace(/width="24" height="24"/, 'width="15" height="15"')}</button>`}</div>`; }).join('')}</div>`
+    : `<div class="grid">${cards.slice(0, 600).map((x) => { const o = owned[x.k]; const img = firstPhoto[x.k] || imgUrl(x.img);
+        return `<button class="tile ${o ? 'own' : 'miss'}" data-act="tile" data-k="${esc(x.k)}">${img ? `<img loading="lazy" src="${esc(img)}" alt="">` : `<span style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:700 15px 'Space Grotesk',sans-serif;color:${o ? 'var(--acc)' : '#3A404C'}">${esc(x.no)}</span>`}${o > 1 ? `<span class="qty">${o}×</span>` : ''}${o && !img ? '<span class="qty" style="left:4px;right:auto">✓</span>' : ''}<span class="lab">#${esc(x.no)}<br>${esc(x.name || '')}</span></button>`; }).join('') || '<div class="mute small">Keine Karten.</div>'}</div>`;
+  const allTot = allCards(c).length;
   return `<button class="back" data-act="closeColl">${ICON.back}Katalog</button>
-  <div class="row sb" style="align-items:flex-end"><div><h1 style="font-size:24px">${esc(c.name)}</h1><div class="small mute">${c.kind === 'pokemon' ? 'Pokémon · ' + (c.lang === 'de' ? 'Deutsch' : 'Englisch') : 'Eigene Kollektion'} · ${tot} Karten · ${eur(st.val)}</div></div>
-  <div style="text-align:right"><div class="num" style="font-size:22px;font-weight:700;color:${esc(c.color)}">${st.pct} %</div><div class="small mute">${st.uniq} / ${tot}</div></div></div>
+  <div class="row sb" style="align-items:flex-end"><div><h1 style="font-size:23px">${esc(c.name)}</h1><div class="small mute">${st.uniq} von ${allTot} · Wert ${eur(st.val)}</div></div>
+  <div style="text-align:right"><div class="num" style="font-size:22px;font-weight:700;color:${esc(c.color)}">${st.pct} %</div></div></div>
   <div class="bar" style="height:8px"><i style="width:${st.pct}%;background:${esc(c.color)}"></i></div>
   ${c.kind === 'pokemon' && !c.cards ? `<div class="box empty">Katalog wird geladen…</div>` : ''}
-  <div class="pills"><button class="${V.filter === 'all' ? 'on' : ''}" data-act="filter" data-f="all">Alle ${tot}</button><button class="${V.filter === 'own' ? 'on' : ''}" data-act="filter" data-f="own">Habe ${st.uniq}</button><button class="${V.filter === 'miss' ? 'on' : ''}" data-act="filter" data-f="miss">Fehlen ${missing.length}</button></div>
-  <input id="q" type="search" placeholder="Name oder Nummer suchen" value="${esc(V.q)}">
-  <div class="box row sb" style="padding:10px 12px"><span class="small"><b>${missing.length} fehlen</b> · ${known ? 'ca. ' + eur(missCost) + ' zum Vervollständigen' + (known < missing.length ? ' (' + known + ' Preise bekannt)' : '') : 'Preise unbekannt'}</span>
-  ${c.kind === 'pokemon' && missing.length ? `<button class="btn sm sec" data-act="missPrices">Preise laden</button>` : ''}</div>
-  ${missing.length ? `<button class="btn sec sm" data-act="wishAllMissing" style="align-self:flex-start">${ICON.cart} Alle fehlenden auf die Einkaufsliste</button>` : ''}
+  ${ps.length > 1 ? `<div class="row" style="overflow-x:auto;gap:8px;padding-bottom:2px">${ps.map((p) => { const ks = p.cards.map((x) => cardKey(c, x.no, p.id)); const n = ks.filter((k) => owned[k]).length;
+      return `<button data-act="part" data-p="${esc(p.id)}" style="flex:none;text-align:left;border-radius:12px;padding:8px 12px;border:1px solid ${p.id === cp.id ? 'var(--acc)' : 'var(--line)'};background:${p.id === cp.id ? 'rgba(92,200,200,.12)' : 'var(--card)'}"><b style="font-size:14px">${esc(p.name)}</b><br><span class="small mute">${n} / ${p.cards.length}</span></button>`; }).join('')}</div>` : ''}
+  <div class="row"><div class="pills" style="flex:1"><button class="${V.filter === 'all' ? 'on' : ''}" data-act="filter" data-f="all">Alle ${partTot}</button><button class="${V.filter === 'own' ? 'on' : ''}" data-act="filter" data-f="own">Habe ${partOwn}</button><button class="${V.filter === 'miss' ? 'on' : ''}" data-act="filter" data-f="miss">Fehlt ${missing.length}</button></div>
+  <button class="btn sec sm" style="width:44px;height:44px;padding:0" data-act="catView" aria-label="${asList ? 'Rasteransicht' : 'Listenansicht'}">${asList ? '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><rect x="14" y="14" width="6" height="6" rx="1"/></svg>' : ICON.list.replace(/width="24" height="24"/, 'width="18" height="18"')}</button></div>
+  <input id="q" type="search" placeholder="Name, Team oder Nummer" value="${esc(V.q)}">
+  <div class="box row sb" style="padding:10px 12px;flex-wrap:wrap"><span class="small"><b>${missing.length} fehlen</b>${known ? ' · ca. ' + eur(missCost) + (known < missing.length ? ' (' + known + ' Preise bekannt)' : '') : ''}</span>
+  <span class="row" style="gap:6px">${c.kind === 'pokemon' && missing.length ? `<button class="btn sm sec" data-act="missPrices">Preise laden</button>` : ''}${missing.length ? `<button class="btn sm sec" data-act="wishAllMissing">${ICON.cart.replace(/width="24" height="24"/, 'width="16" height="16"')} Alle fehlenden</button>` : ''}</span></div>
   <div id="prog" class="small mute"></div>
-  <div class="grid">${tiles || '<div class="mute small">Keine Karten.</div>'}</div>
-  <div class="row" style="margin-top:10px"><button class="btn sec sm" data-act="editColl">Kollektion bearbeiten</button></div>`;
+  ${body}
+  ${c.source ? `<div class="small mute" style="text-align:center">Checkliste: ${esc(c.source)}</div>` : ''}
+  <div class="row" style="margin-top:6px"><button class="btn sec sm" data-act="editColl">Kollektion bearbeiten</button></div>`;
 }
 
 /* ---------- Markt ---------- */
@@ -333,7 +343,7 @@ function itemRow(it) {
   const c = coll(it.c); const img = photos[it.id] || imgUrl(it.img);
   const src = it.val > 0 ? 'manuell' : (c?.kind === 'pokemon' && it.grade === 'Raw' && S.prices[it.k]) ? 'Cardmarket' : estimate(salesKey(it)) != null ? 'Schätzung' : it.buy ? 'Kaufpreis' : 'kein Wert';
   return `<button class="it" data-act="openCard" data-id="${it.id}">${img ? `<img class="thumb" loading="lazy" src="${esc(img)}" alt="">` : '<span class="thumb"></span>'}
-  <span style="flex:1"><b style="font-size:14px">${esc(it.name)}</b><br><span class="small mute">${esc(c?.name || '')} · #${esc(it.no)} · ${esc(it.grade)}${it.qty > 1 ? ' · ' + it.qty + '×' : ''}</span></span>
+  <span style="flex:1"><b style="font-size:14px">${esc(it.name)}</b><br><span class="small mute">${esc(c?.name || '')} · #${esc(it.no)}${it.variant ? ' · ' + esc(it.variant) : ''} · ${esc(it.grade)}${it.qty > 1 ? ' · ' + it.qty + '×' : ''}</span></span>
   <span style="text-align:right"><b>${eur(itemValue(it))}</b><br><span class="small mute">${src}</span></span></button>`;
 }
 
@@ -365,6 +375,7 @@ function viewCard() {
   <div class="box col"><h3 style="font-size:16px">Meine Karte</h3>
   <div class="row"><label class="f" style="flex:1">Kaufpreis €<input id="fBuy" inputmode="decimal" value="${it.buy ? String(it.buy).replace('.', ',') : ''}"></label><label class="f" style="width:90px">Anzahl<input id="fQty" inputmode="numeric" value="${it.qty || 1}"></label></div>
   <label class="f">Wert manuell festlegen € (leer = automatisch)<input id="fVal" inputmode="decimal" value="${it.val ? String(it.val).replace('.', ',') : ''}"></label>
+  ${c?.kind !== 'pokemon' ? `<label class="f">Variante / Parallel<input id="fVar" list="parList2" value="${esc(it.variant || '')}" placeholder="Base"></label><datalist id="parList2">${(c?.parallels || []).map((x) => `<option value="${esc(x)}">`).join('')}</datalist>` : ''}
   <label class="f">Notiz<input id="fNote" value="${esc(it.note || '')}"></label>
   <div class="row"><button class="btn" style="flex:1" data-act="saveItem">Speichern</button><button class="btn danger" data-act="delItem">Entfernen</button></div>
   <label class="f">Foto ersetzen<input type="file" accept="image/*" id="rePhoto"></label></div>`;
@@ -392,6 +403,7 @@ function viewScan() {
     <input id="pickq" type="search" placeholder="Im Katalog suchen (Name oder Nummer)" data-act-input="pickq">
     <div id="pickres" class="chips"></div>
     <div class="small mute">Zustand</div><div class="chips">${GRADES.map((g) => `<button class="${SC.grade === g ? 'on' : ''}" data-act="scGrade" data-g="${g}">${g}</button>`).join('')}</div>
+    ${c.kind !== 'pokemon' ? `<label class="f">Variante / Parallel<input id="scVar" list="parList" placeholder="Base, Refractor, Gold /50 …" value="${esc((SC.ai && SC.ai.parallel) || '')}"></label><datalist id="parList">${(c.parallels || []).map((x) => `<option value="${esc(x)}">`).join('')}</datalist>` : ''}
     <div class="row"><label class="f" style="flex:1">Kaufpreis €<input id="scBuy" inputmode="decimal" placeholder="optional"></label><label class="f" style="width:90px">Anzahl<input id="scQty" inputmode="numeric" value="1"></label></div>
     <div class="row"><button class="btn sec" data-act="scReset">Neu</button><button class="btn" style="flex:1" data-act="scAdd" ${p ? '' : 'disabled'}>Zur Sammlung hinzufügen</button></div>`;
   }
@@ -410,7 +422,7 @@ document.addEventListener('input', (e) => {
   const res = allCards(c).filter((x) => (x.name || '').toLowerCase().includes(q) || String(x.no).toLowerCase().replace(/^0+/, '') === q.replace(/^0+/, '')).slice(0, 12);
   out.innerHTML = res.map((x) => `<button data-act="pick" data-k="${esc(x.k)}">#${esc(x.no)} ${esc(x.name || '')}</button>`).join('') || '<span class="small mute">Nichts gefunden</span>';
 });
-function allCards(c) { return setCards(c).map((x) => ({ ...x, k: c.kind === 'pokemon' ? x.k : cardKey(c, x.no) })); }
+function allCards(c) { return parts(c).flatMap((p) => (p.cards || []).map((x) => ({ ...x, k: c.kind === 'pokemon' ? x.k : cardKey(c, x.no, p.id), part: p.id, partName: p.name }))); }
 async function ensureCards(c) { if (c && c.kind === 'pokemon' && !c.cards) { try { await loadSetCards(c); } catch (e) { toast('Katalog konnte nicht geladen werden'); } } }
 
 function shrink(file, max, q) {
@@ -486,28 +498,86 @@ async function aiRecognize(dataUrl, c) {
 /* ---------- Bottom-Sheet ---------- */
 function sheet(html) { $('#sheet').innerHTML = `<div class="sheetbg" data-act="sheetBg"><div class="sheet" role="dialog" aria-modal="true"><div class="grip"></div>${html}</div></div>`; }
 function closeSheet() { $('#sheet').innerHTML = ''; }
-let NC = { kind: 'pokemon', lang: 'de', color: COLORS[0] };
+let NC = { step: 'cat', kind: 'pokemon', lang: 'de', color: COLORS[0] };
+const seriesCache = {}; let catIndex = null; const catCache = {};
+async function loadSeries(lang) {
+  if (seriesCache[lang]) return seriesCache[lang];
+  const list = await getJSON(API + lang + '/series'); const out = [];
+  await pool(list.map((sr) => async () => { const d = await getJSON(API + lang + '/series/' + sr.id); if (d.sets && d.sets.length) out.push({ id: sr.id, name: sr.name, sets: d.sets.slice().reverse() }); }), 6);
+  const order = list.map((x) => x.id); out.sort((a, b) => order.indexOf(b.id) - order.indexOf(a.id));
+  return (seriesCache[lang] = out);
+}
+async function loadCatIndex() { if (!catIndex) catIndex = await getJSON('catalogs/index.json?d=' + today()); return catIndex; }
+async function loadCat(id) { if (!catCache[id]) catCache[id] = await getJSON('catalogs/' + id + '.json?d=' + today()); return catCache[id]; }
+const CATS = [
+  { id: 'pokemon', name: 'Pokémon', sub: 'Alle Sets, Deutsch & Englisch · mit Bildern und Preisen', color: '#F5B841', ink: '#1A1408', icon: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><circle cx="12" cy="12" r="3"/>' },
+  { id: 'fussball', name: 'Fußball', sub: 'Topps Chrome, Match Attax … · Checklisten aus TCDB', color: '#5CC8C8', ink: '#062221', icon: '<circle cx="12" cy="12" r="9"/><path d="M12 7l4 3-1.5 4.5h-5L8 10z"/>' },
+  { id: 'f1', name: 'Formel 1', sub: 'Topps Chrome F1, Turbo Attax … · Checklisten aus TCDB', color: '#9B4DCA', ink: '#FFFFFF', icon: '<path d="M5 21V4"/><path d="M5 4h13l-2.5 4L18 12H5"/>' }
+];
+const chev = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#6B7280" stroke-width="2" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>';
 function newCollSheet(edit) {
-  const c = edit ? coll(V.coll) : null;
-  if (c) NC = { kind: c.kind, lang: c.lang, color: c.color };
-  const colors = COLORS.map((x) => `<button aria-label="Farbe ${x}" data-act="ncColor" data-c="${x}" style="width:36px;height:36px;border-radius:18px;background:${x};border:3px solid ${NC.color === x ? '#fff' : 'transparent'}"></button>`).join('');
-  sheet(`<h2>${c ? 'Kollektion bearbeiten' : 'Neue Kollektion'}</h2>
-  ${c ? '' : `<div class="pills"><button class="${NC.kind === 'pokemon' ? 'on' : ''}" data-act="ncKind" data-k="pokemon">Pokémon-Set</button><button class="${NC.kind === 'custom' ? 'on' : ''}" data-act="ncKind" data-k="custom">Eigene (Topps …)</button></div>`}
-  ${NC.kind === 'pokemon' && !c ? `<div class="row"><input id="setq" type="search" placeholder="Set suchen, z. B. 151" style="flex:1"><select id="nclang" data-act-change="lang" style="width:90px"><option value="de" ${NC.lang === 'de' ? 'selected' : ''}>DE</option><option value="en" ${NC.lang === 'en' ? 'selected' : ''}>EN</option></select></div><div id="setlist" class="col" style="gap:6px"><div class="small mute">Lade Sets…</div></div>`
-    : `<label class="f">Name<input id="ncName" value="${esc(c ? c.name : '')}" placeholder="z. B. Topps Chrome F1 2025"></label>
-  ${NC.kind === 'custom' ? `<label class="f">Anzahl Karten im Set<input id="ncTotal" inputmode="numeric" value="${c ? c.total || '' : ''}" placeholder="z. B. 200"></label>
-  <label class="f">Checkliste (optional) – eine Karte pro Zeile: Nummer und Name<textarea id="ncList" placeholder="1 Max Verstappen&#10;2 Lando Norris&#10;3 Charles Leclerc">${c ? esc((c.checklist || []).filter((x) => x.name).map((x) => x.no + ' ' + x.name).join('\n')) : ''}</textarea></label>
-  <div class="small mute">Checklisten findest du z. B. auf Beckett oder Cardboard Connection – einfach kopieren und einfügen.</div>` : ''}`}
-  <div class="row">${colors}</div>
-  ${NC.kind === 'custom' || c ? `<button class="btn" data-act="ncSave">${c ? 'Speichern' : 'Anlegen'}</button>` : ''}
-  ${c ? `<button class="btn danger" data-act="delColl">Kollektion löschen</button>` : ''}`);
-  if (NC.kind === 'pokemon' && !c) loadSets(NC.lang).then(renderSetList).catch(() => { const l = $('#setlist'); if (l) l.innerHTML = '<div class="small down">Sets konnten nicht geladen werden (Internet?).</div>'; });
+  if (edit) return editCollSheet();
+  const back = (to, label) => `<button class="back" data-act="ncStep" data-s="${to}">${ICON.back}${label}</button>`;
+  if (NC.step === 'cat') {
+    sheet(`<div class="row sb"><span class="small mute">Schritt 1 von 3</span><button class="small" style="color:var(--acc);min-height:40px" data-act="closeSheet">Abbrechen</button></div>
+    <h2 style="font-size:25px">Was möchtest du sammeln?</h2>
+    ${CATS.map((k) => `<button class="coll" style="padding:16px;border-radius:18px" data-act="ncCat" data-c="${k.id}"><span class="badge" style="width:52px;height:52px;border-radius:14px;background:${k.color}"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="${k.ink}" stroke-width="2" aria-hidden="true">${k.icon}</svg></span><span style="flex:1"><b class="num" style="font-size:18px">${k.name}</b><br><span class="small mute">${k.sub}</span></span>${chev}</button>`).join('')}
+    <div style="border-top:1px solid var(--line);padding-top:12px" class="col"><b style="font-size:14px">Set nicht dabei?</b><span class="small mute">Eigene Liste anlegen und Checkliste einfügen.</span><button class="btn sec sm" style="align-self:flex-start" data-act="ncCustom">Eigene Liste</button></div>`);
+  } else if (NC.step === 'sets') {
+    const k = CATS.find((x) => x.id === NC.cat);
+    sheet(`<div class="row sb">${back('cat', 'Kategorie')}<span class="small mute">Schritt 2 von ${NC.cat === 'pokemon' ? 2 : 3}</span></div><h2 style="font-size:25px">${k.name}</h2>
+    <div class="row"><input id="setq" type="search" placeholder="Set suchen" style="flex:1">${NC.cat === 'pokemon' ? `<select id="nclang" style="width:80px"><option value="de" ${NC.lang === 'de' ? 'selected' : ''}>DE</option><option value="en" ${NC.lang === 'en' ? 'selected' : ''}>EN</option></select>` : ''}</div>
+    <div id="yearchips" class="chips"></div>
+    <div id="setlist" class="col" style="gap:8px"><div class="small mute">Lade Sets…</div></div>`);
+    const p = NC.cat === 'pokemon' ? loadSeries(NC.lang) : loadCatIndex();
+    p.then(renderSetList).catch(() => { const l = $('#setlist'); if (l) l.innerHTML = '<div class="small down">Sets konnten nicht geladen werden (Internet?).</div>'; });
+  } else if (NC.step === 'parts') {
+    const d = NC.catData; if (!d) { sheet('<div class="small mute">Lade Checkliste…</div>'); return; }
+    const groups = {}; d.parts.forEach((p) => { (groups[p.group || 'Weitere'] = groups[p.group || 'Weitere'] || []).push(p); });
+    let tot = 0, n = 0; d.parts.forEach((p) => { if (NC.sel[p.id]) { tot += p.cards.length; n++; } });
+    sheet(`<div class="row sb">${back('sets', 'Sets')}<span class="small mute">Schritt 3 von 3</span></div>
+    <div class="row" style="gap:12px"><span class="badge" style="width:52px;height:52px;border-radius:14px;background:${esc(d.color)};color:#fff">${esc(d.short)}</span><div><h2 style="font-size:21px">${esc(d.year)} ${esc(d.name)}</h2><span class="small mute">Was willst du sammeln?</span></div></div>
+    ${Object.entries(groups).map(([g, ps]) => `<div class="small mute" style="font-weight:600;margin-top:4px">${esc(g)}</div><div class="box" style="padding:0 14px">${ps.map((p, i) => `<button data-act="ncPart" data-p="${esc(p.id)}" aria-pressed="${!!NC.sel[p.id]}" class="row" style="width:100%;min-height:50px;${i < ps.length - 1 ? 'border-bottom:1px solid var(--line);' : ''}text-align:left"><span style="flex:1;font-weight:500">${esc(p.name)}</span><span class="small mute">${p.cards.length} Karten</span><span style="width:46px;height:28px;border-radius:14px;background:${NC.sel[p.id] ? 'var(--acc)' : '#3A3A42'};position:relative;flex:none"><span style="position:absolute;top:3px;left:${NC.sel[p.id] ? 21 : 3}px;width:22px;height:22px;border-radius:11px;background:#fff"></span></span></button>`).join('')}</div>`).join('')}
+    <div class="small" style="background:rgba(155,77,202,.12);color:#D6C2E6;border-radius:12px;padding:10px 12px">Parallels (Refractor, Gold /50 …) sind keine eigenen Karten – du wählst sie beim Hinzufügen als Variante.</div>
+    <div class="row sb" style="border-top:1px solid var(--line);padding-top:12px"><div><b class="num" style="font-size:18px">${tot} Karten</b><br><span class="small mute">${n} Teil-Set${n === 1 ? '' : 's'}</span></div><button class="btn" data-act="ncCreate" ${n ? '' : 'disabled'}>Kollektion anlegen</button></div>
+    <div class="small mute" style="text-align:center">Checkliste: ${esc(d.source || 'Trading Card Database')}</div>`);
+  } else {
+    const colors = COLORS.map((x) => `<button aria-label="Farbe ${x}" data-act="ncColor" data-c="${x}" style="width:36px;height:36px;border-radius:18px;background:${x};border:3px solid ${NC.color === x ? '#fff' : 'transparent'}"></button>`).join('');
+    sheet(`${back('cat', 'Kategorie')}<h2>Eigene Liste</h2>
+    <label class="f">Name<input id="ncName" placeholder="z. B. Topps Match Attax 2025/26"></label>
+    <label class="f">Anzahl Karten im Set<input id="ncTotal" inputmode="numeric" placeholder="z. B. 200"></label>
+    <label class="f">Checkliste (optional) – eine Karte pro Zeile: Nummer und Name<textarea id="ncList" placeholder="1 Max Verstappen&#10;2 Lando Norris"></textarea></label>
+    <div class="small mute">Tipp: Checkliste auf tcdb.com kopieren und hier einfügen.</div>
+    <div class="row">${colors}</div><button class="btn" data-act="ncSave">Anlegen</button>`);
+  }
+}
+function editCollSheet() {
+  const c = coll(V.coll); NC.color = c.color;
+  const colors = COLORS.map((x) => `<button aria-label="Farbe ${x}" data-act="ncColorEdit" data-c="${x}" style="width:36px;height:36px;border-radius:18px;background:${x};border:3px solid ${NC.color === x ? '#fff' : 'transparent'}"></button>`).join('');
+  const legacy = c.kind === 'custom' && !c.parts;
+  sheet(`<h2>Kollektion bearbeiten</h2><label class="f">Name<input id="ncName" value="${esc(c.name)}"></label>
+  ${legacy ? `<label class="f">Anzahl Karten im Set<input id="ncTotal" inputmode="numeric" value="${c.total || ''}"></label>
+  <label class="f">Checkliste – eine Karte pro Zeile<textarea id="ncList">${esc((c.checklist || []).filter((x) => x.name).map((x) => x.no + ' ' + x.name).join('\n'))}</textarea></label>` : ''}
+  <div class="row">${colors}</div><button class="btn" data-act="ncSaveEdit">Speichern</button><button class="btn danger" data-act="delColl">Kollektion löschen</button>`);
 }
 function renderSetList() {
-  const l = $('#setlist'); if (!l || !setsCache) return;
+  const l = $('#setlist'); if (!l) return;
   const q = ($('#setq')?.value || '').trim().toLowerCase();
-  const list = setsCache.list.filter((s) => !q || s.name.toLowerCase().includes(q) || s.id.toLowerCase().includes(q)).slice(0, 40);
-  l.innerHTML = list.map((s) => `<button class="coll" data-act="pickSet" data-id="${esc(s.id)}">${s.logo ? `<span class="badge"><img src="${esc(s.logo)}.png" alt=""></span>` : '<span class="badge"></span>'}<span style="flex:1"><b style="font-size:14px">${esc(s.name)}</b><br><span class="small mute">${esc(s.id)} · ${s.cardCount?.total ?? '?'} Karten</span></span></button>`).join('') || '<div class="small mute">Kein Set gefunden.</div>';
+  if (NC.cat === 'pokemon') {
+    const ser = seriesCache[NC.lang] || [];
+    const html = ser.map((sr) => { const sets = sr.sets.filter((x) => !q || x.name.toLowerCase().includes(q) || x.id.toLowerCase().includes(q) || sr.name.toLowerCase().includes(q)); if (!sets.length) return '';
+      return `<div class="small mute" style="font-weight:600;padding-top:6px">${esc(sr.name)}</div>` + sets.map((x) => `<button class="coll" data-act="pickSet" data-id="${esc(x.id)}">${x.logo ? `<span class="badge"><img src="${esc(x.logo)}.png" alt=""></span>` : '<span class="badge"></span>'}<span style="flex:1"><b style="font-size:14px">${esc(x.name)}</b><br><span class="small mute">${x.cardCount?.total ?? '?'} Karten</span></span>${chev}</button>`).join(''); }).join('');
+    l.innerHTML = html || '<div class="small mute">Kein Set gefunden.</div>';
+    return;
+  }
+  const all = (catIndex || []).filter((x) => x.cat === NC.cat);
+  const years = [...new Set(all.map((x) => x.year))].sort().reverse();
+  const yc = $('#yearchips'); if (yc) yc.innerHTML = years.length > 1 ? ['Alle', ...years].map((y) => `<button class="${(NC.year || 'Alle') === y ? 'on' : ''}" data-act="ncYear" data-y="${y}">${y}</button>`).join('') : '';
+  const list = all.filter((x) => (!NC.year || NC.year === 'Alle' || x.year === NC.year) && (!q || (x.full + ' ' + x.name).toLowerCase().includes(q)));
+  const by = {}; list.forEach((x) => { (by[x.year] = by[x.year] || []).push(x); });
+  const owned = new Set(S.colls.map((c) => c.catId).filter(Boolean));
+  l.innerHTML = Object.keys(by).sort().reverse().map((y) => `<div class="small mute" style="font-weight:600;padding-top:6px">${y}</div>` + by[y].map((x) => `<button class="coll" data-act="ncCatSet" data-id="${esc(x.id)}"><span class="badge" style="background:${esc(x.color)};color:#fff">${esc(x.short)}</span><span style="flex:1"><b style="font-size:15px">${esc(x.name)}</b><br><span class="small mute">${x.parts[0].count} Base · ${x.parts.length} Teil-Sets</span></span>${owned.has(x.id) ? '<span class="small up" style="font-weight:600">Aktiv</span>' : ''}${chev}</button>`).join('')).join('')
+    || `<div class="box empty small">Für ${CATS.find((k) => k.id === NC.cat).name} gibt es noch keine fertigen Kataloge.<br>Sag Bescheid, welche Sets du brauchst – oder lege eine eigene Liste an.<br><br><button class="btn sec sm" data-act="ncCustom">Eigene Liste</button></div>`;
 }
 document.addEventListener('change', (e) => { if (e.target.id === 'nclang') { NC.lang = e.target.value; newCollSheet(); } });
 
@@ -526,23 +596,47 @@ function parseChecklist(txt, total) {
 const ACT = {
   range: (d) => go({ range: d.r }),
   filter: (d) => go({ filter: d.f }),
-  newColl: () => { NC = { kind: 'pokemon', lang: S.set.lang || 'de', color: COLORS[S.colls.length % COLORS.length] }; newCollSheet(); },
+  newColl: () => { NC = { step: 'cat', kind: 'pokemon', lang: S.set.lang || 'de', color: COLORS[S.colls.length % COLORS.length], sel: {} }; newCollSheet(); },
   editColl: () => newCollSheet(true),
-  ncKind: (d) => { NC.kind = d.k; newCollSheet(); },
-  ncColor: (d) => { NC.color = d.c; const ed = !!(V.coll && $('#sheet h2')?.textContent.includes('bearbeiten')); newCollSheet(ed); },
+  ncStep: (d) => { NC.step = d.s; newCollSheet(); },
+  ncCat: (d) => { NC.cat = d.c; NC.year = null; NC.step = 'sets'; newCollSheet(); },
+  ncCustom: () => { NC.kind = 'custom'; NC.step = 'custom'; newCollSheet(); },
+  ncYear: (d) => { NC.year = d.y; renderSetList(); },
+  ncColor: (d) => { NC.color = d.c; newCollSheet(); },
+  ncColorEdit: (d) => { NC.color = d.c; document.querySelectorAll('[data-act=ncColorEdit]').forEach((b) => { b.style.borderColor = b.dataset.c === d.c ? '#fff' : 'transparent'; }); },
+  ncCatSet: async (d) => { NC.step = 'parts'; NC.catData = null; newCollSheet(); try { NC.catData = await loadCat(d.id); NC.sel = { [NC.catData.parts[0].id]: true }; } catch (e) { toast('Checkliste konnte nicht geladen werden'); NC.step = 'sets'; } newCollSheet(); },
+  ncPart: (d) => { NC.sel[d.p] = !NC.sel[d.p]; newCollSheet(); },
+  ncCreate: () => {
+    const d = NC.catData; const ps = d.parts.filter((p) => NC.sel[p.id]).map((p) => ({ id: p.id, name: p.name, group: p.group, cards: p.cards }));
+    const c = { id: uid(), kind: 'custom', catId: d.id, name: d.year + ' ' + d.name, color: d.color, parts: ps, short: d.short, parallels: d.parallels || [], source: d.source || 'Trading Card Database' };
+    c.total = allCards(c).length; S.colls.push(c); S.set.lastColl = c.id; save(); closeSheet(); go({ tab: 'katalog', coll: c.id, filter: 'all', q: '', part: null });
+  },
+  ncSaveEdit: () => {
+    const c = coll(V.coll); const name = $('#ncName').value.trim(); if (!name) { toast('Bitte einen Namen eingeben'); return; }
+    c.name = name; c.color = NC.color;
+    if (c.kind === 'custom' && !c.parts) { const tot = parseInt($('#ncTotal').value, 10) || 0; c.checklist = parseChecklist($('#ncList').value, tot); c.total = c.checklist.length; }
+    save(); closeSheet(); render();
+  },
+  part: (d) => go({ part: d.p, q: '' }),
+  catView: () => { S.set.catView = S.set.catView === 'list' ? 'grid' : 'list'; save(); render(); },
+  wishToggle: async (d) => {
+    const c = coll(V.coll); const ex = S.wish.find((w) => w.k === d.k && !w.done);
+    if (ex) { S.wish = S.wish.filter((w) => w !== ex); save(); render(); return; }
+    const x = allCards(c).find((y) => y.k === d.k); addWish(c, x); save(); render();
+    if (c.kind === 'pokemon' && !S.prices[x.k]) { try { await fetchPrice(c, x.k); save(); render(); } catch (e) {} }
+  },
   sheetBg: (d, el, e) => { if (e.target === el) closeSheet(); },
   pickSet: async (d) => {
-    const s = setsCache.list.find((x) => x.id === d.id);
+    const s = (seriesCache[NC.lang] || []).flatMap((sr) => sr.sets).find((x) => x.id === d.id);
     const c = { id: uid(), kind: 'pokemon', lang: NC.lang, setId: s.id, name: s.name, logo: s.logo || '', total: s.cardCount?.total || 0, color: NC.color };
     S.colls.push(c); S.set.lang = NC.lang; S.set.lastColl = c.id; save(); closeSheet();
-    go({ tab: 'katalog', coll: c.id, filter: 'all', q: '' });
+    go({ tab: 'katalog', coll: c.id, filter: 'all', q: '', part: null });
     try { await loadSetCards(c); } catch (e) { toast('Katalog konnte nicht geladen werden'); }
     render();
   },
   ncSave: () => {
     const name = $('#ncName').value.trim(); if (!name) { toast('Bitte einen Namen eingeben'); return; }
-    let c = $('#sheet h2').textContent.includes('bearbeiten') ? coll(V.coll) : null;
-    if (!c) { c = { id: uid(), kind: NC.kind }; S.colls.push(c); }
+    const c = { id: uid(), kind: 'custom' }; S.colls.push(c);
     c.name = name; c.color = NC.color;
     if (c.kind === 'custom') { const tot = parseInt($('#ncTotal').value, 10) || 0; c.checklist = parseChecklist($('#ncList').value, tot); c.total = c.checklist.length; }
     S.set.lastColl = c.id; save(); closeSheet(); go({ tab: 'katalog', coll: c.id, filter: 'all', q: '' });
@@ -553,7 +647,7 @@ const ACT = {
   },
   delCollYes: () => { const id = V.coll; S.items.filter((i) => i.c === id).forEach((i) => { delete photos[i.id]; idb.del('photos', i.id); }); S.items = S.items.filter((i) => i.c !== id); S.colls = S.colls.filter((c) => c.id !== id); save(); closeSheet(); go({ tab: 'katalog', coll: null }); },
   closeSheet,
-  openColl: async (d) => { go({ tab: 'katalog', coll: d.id, filter: 'all', q: '', card: null }); const c = coll(d.id); if (c.kind === 'pokemon' && !c.cards) { await ensureCards(c); render(); } },
+  openColl: async (d) => { go({ tab: 'katalog', coll: d.id, filter: 'all', q: '', card: null, part: null }); const c = coll(d.id); if (c.kind === 'pokemon' && !c.cards) { await ensureCards(c); render(); } },
   closeColl: () => go({ coll: null, q: '' }),
   tile: (d) => {
     const c = coll(V.coll); const mine = S.items.filter((i) => i.c === c.id && i.k === d.k);
@@ -584,7 +678,7 @@ const ACT = {
   delSale: (d) => { const it = S.items.find((i) => i.id === V.card); const k = salesKey(it); S.sales[k] = (S.sales[k] || []).filter((s) => s.id !== d.sid); save(); render(); },
   saveItem: () => {
     const it = S.items.find((i) => i.id === V.card);
-    it.buy = num($('#fBuy').value); it.qty = Math.max(1, parseInt($('#fQty').value, 10) || 1); it.val = num($('#fVal').value); it.note = $('#fNote').value.trim();
+    it.buy = num($('#fBuy').value); it.qty = Math.max(1, parseInt($('#fQty').value, 10) || 1); it.val = num($('#fVal').value); it.note = $('#fNote').value.trim(); if ($('#fVar')) it.variant = $('#fVar').value.trim();
     save(); toast('Gespeichert'); render();
   },
   delItem: () => sheet(`<h2>Karte entfernen?</h2><button class="btn danger" data-act="delItemYes">Entfernen</button><button class="btn sec" data-act="closeSheet">Abbrechen</button>`),
@@ -595,12 +689,12 @@ const ACT = {
   scReset: () => { SC = null; render(); },
   scAdd: async () => {
     const c = coll(S.set.lastColl); const pk = Object.assign({}, SC.pick); if (!pk.name && SC.ai && SC.ai.name) pk.name = SC.ai.name;
-    if (c.kind === 'custom') {
+    if (c.kind === 'custom' && !c.parts) {
       c.checklist = c.checklist || []; const row = c.checklist.find((r) => String(r.no) === String(pk.no));
       if (row) { if (!row.name && pk.name) row.name = pk.name; } else { c.checklist.push({ no: String(pk.no), name: pk.name || '' }); c.checklist.sort((a, b) => (parseInt(a.no.replace(/\D/g, ''), 10) || 0) - (parseInt(b.no.replace(/\D/g, ''), 10) || 0)); c.total = c.checklist.length; }
     }
     const it = addItem(c, pk, SC.grade, num($('#scBuy').value), Math.max(1, parseInt($('#scQty').value, 10) || 1), SC.photo);
-    if (SC.ai && SC.ai.parallel) { it.note = SC.ai.parallel; save(); }
+    const vEl = $('#scVar'); if (vEl && vEl.value.trim()) { it.variant = vEl.value.trim(); save(); }
     toast('„' + it.name + '“ hinzugefügt'); SC = null; render();
     if (c.kind === 'pokemon') { try { await fetchPrice(c, it.k); save(); } catch (e) {} }
   },
@@ -676,7 +770,7 @@ const wishActs = {
   wishOne: async (d) => { const c = coll(V.coll); const x = allCards(c).find((y) => y.k === d.k); if (addWish(c, x)) { save(); toast('Auf die Einkaufsliste gesetzt'); } closeSheet(); render(); if (c.kind === 'pokemon' && !S.prices[x.k]) { try { await fetchPrice(c, x.k); save(); render(); } catch (e) {} } },
   wishAllMissing: async () => {
     const c = coll(V.coll); const own = new Set(S.items.filter((i) => i.c === c.id).map((i) => i.k));
-    let n = 0; allCards(c).filter((x) => !own.has(x.k)).forEach((x) => { if (addWish(c, x)) n++; });
+    let n = 0; setCards(c).filter((x) => !own.has(x.k)).forEach((x) => { if (addWish(c, x)) n++; });
     save(); toast(n ? n + ' Karten auf die Einkaufsliste gesetzt' : 'Alle fehlenden stehen schon drauf');
     if (c.kind === 'pokemon') { const keys = (c.cards || []).filter((x) => !own.has(x.k) && !S.prices[x.k]).map((x) => [c, x.k]); if (keys.length) { await refreshPrices(keys); render(); } }
   },

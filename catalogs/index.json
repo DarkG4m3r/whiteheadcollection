@@ -1,0 +1,49 @@
+[
+ {
+  "id": "topps-chrome-f1-2025",
+  "cat": "f1",
+  "year": "2025",
+  "name": "Topps Chrome F1",
+  "full": "2025 Topps Chrome Formula 1",
+  "short": "TC",
+  "color": "#9B4DCA",
+  "parts": [
+   {
+    "id": "base",
+    "name": "Base Set",
+    "group": "Hauptset",
+    "count": 200
+   },
+   {
+    "id": "var",
+    "name": "Bildvarianten",
+    "group": "Hauptset",
+    "count": 10
+   },
+   {
+    "id": "futuro",
+    "name": "Futuro",
+    "group": "Inserts",
+    "count": 5
+   },
+   {
+    "id": "helix",
+    "name": "Helix",
+    "group": "Inserts",
+    "count": 20
+   },
+   {
+    "id": "neon",
+    "name": "Neon Nations",
+    "group": "Inserts",
+    "count": 9
+   },
+   {
+    "id": "auto",
+    "name": "Chrome Autographs",
+    "group": "Autogramme",
+    "count": 66
+   }
+  ]
+ }
+]
