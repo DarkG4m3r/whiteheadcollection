@@ -30,4 +30,4 @@ Danach zeigt die Einkaufsliste bei Topps-Karten „eBay ab … · n Angebote“;
 werden beim Öffnen der Liste automatisch aktualisiert (alle 6 Stunden, ↻ für sofort).
 
 Hinweis: Das sind **Angebotspreise** (Sofort-Kaufen), keine Verkaufspreise.
-Kostenlose Kontingente: Cloudflare 100.000 Anfragen/Tag, eBay Browse API 5.000/Tag.
+Beide Dienste haben kostenlose Tageskontingente, die für eine private Sammlung weit ausreichen (aktuelle Grenzen siehe Cloudflare- bzw. eBay-Entwicklerseite).
