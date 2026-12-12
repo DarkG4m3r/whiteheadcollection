@@ -96,7 +96,7 @@ svg.chart{width:100%;height:100px;display:block}
 <input type="file" id="imp" accept="application/json,.json" hidden>
 <script>
 {
-const APP_VERSION = '2026-12-12d';
+const APP_VERSION = '2026-12-12e';
 const API = 'https://api.tcgdex.net/v2/';
 const OCR_SRC = 'https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js';
 const GRADES = ['Raw', 'PSA 10', 'PSA 9', 'PSA 8', 'BGS 9.5', 'CGC 10', 'SGC 10', 'Andere'];
@@ -232,7 +232,7 @@ function inRange(pts, r) { const lim = { '7T': 7, '30T': 30, '90T': 90, '1J': 36
 
 /* ---------- Navigation ---------- */
 let V = { tab: 'home', range: '30T', filter: 'all', q: '' };
-function go(o) { V = Object.assign({}, V, o); render(); window.scrollTo(0, 0); }
+function go(o) { V = Object.assign({}, V, o); render(); window.scrollTo(0, 0); if (V.tab === 'liste' && !V.card) refreshWish(false); }
 function renderNav() {
   const b = (t, label, ic) => `<button data-tab="${t}" class="${V.tab === t ? 'on' : ''}">${ic}${label}</button>`;
   $('#nav').innerHTML = b('home', 'Sammlung', ICON.grid) + b('katalog', 'Katalog', ICON.list) +
@@ -722,6 +722,12 @@ const ACT = {
     const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
   },
   importData: () => $('#imp').click(),
+  ebaySave: async () => {
+    S.set.ebayUrl = $('#ebayUrl').value.trim(); save();
+    if (!S.set.ebayUrl) { toast('Entfernt'); render(); return; }
+    try { const r = await fetch(S.set.ebayUrl.replace(/\/?$/, '/') + '?q=' + encodeURIComponent('Topps Chrome Lamine Yamal')); const j = await r.json(); toast(j.ok ? '✓ Verbunden – ' + j.count + ' Testangebote, ab ' + eur(j.min) : 'Fehler: ' + j.error); } catch (e) { toast('Worker nicht erreichbar'); }
+    render();
+  },
   aiSave: () => { S.set.aiKey = $('#aiKey').value.trim(); S.set.aiModel = $('#aiModel').value.trim() || 'gpt-5-mini'; save(); toast(S.set.aiKey ? 'KI-Erkennung aktiv' : 'Gespeichert'); render(); },
   aiDel: () => { S.set.aiKey = ''; save(); toast('Schlüssel entfernt'); render(); },
   reloadApp: () => { location.replace(location.pathname + '?v=' + Date.now()); },
@@ -746,26 +752,53 @@ async function importData(f) {
 }
 
 /* ---------- Einkaufsliste ---------- */
-function wishVal(w) { const c = coll(w.c); if (!c) return null; return c.kind === 'pokemon' ? (S.prices[w.k]?.v ?? null) : estimate(w.k); }
+function wishVal(w) { const c = coll(w.c); if (c && c.kind === 'pokemon') return S.prices[w.k]?.v ?? null; const e = c ? estimate(w.k) : null; if (e != null) return e; const eb = (S.ebay || {})[w.k]; return eb && eb.median != null ? eb.median : null; }
+function wishSrc(w) { const c = coll(w.c); if (c && c.kind === 'pokemon') return S.prices[w.k] ? 'Cardmarket' : ''; if (c && estimate(w.k) != null) return 'Verkäufe'; return (S.ebay || {})[w.k]?.median != null ? 'eBay Ø' : ''; }
+function ebayQuery(w) { const c = coll(w.c); const nm = (c?.name || '').replace(/Topps Chrome UCC|Topps Chrome UCL/, 'Topps Chrome UEFA'); return [nm, w.name, w.no ? (/^\d+$/.test(w.no) ? '#' + w.no : w.no) : ''].filter(Boolean).join(' '); }
+async function fetchEbay(w) {
+  const base = (S.set.ebayUrl || '').trim(); if (!base) return null;
+  const r = await fetch(base.replace(/\/?$/, '/') + '?q=' + encodeURIComponent(ebayQuery(w)) + '&mkt=EBAY_DE');
+  const j = await r.json(); if (!j.ok) throw new Error(j.error || 'Fehler');
+  S.ebay = S.ebay || {}; S.ebay[w.k] = { min: j.min, median: j.median, count: j.count, items: j.items || [], at: Date.now(), q: j.q }; return S.ebay[w.k];
+}
+let wishRefreshing = false, wishRefreshedAt = 0;
+async function refreshWish(force) {
+  if (wishRefreshing || (!force && Date.now() - wishRefreshedAt < 10 * 60 * 1000)) return;
+  const open = S.wish.filter((w) => !w.done && coll(w.c));
+  const tasks = [];
+  open.forEach((w) => { const c = coll(w.c);
+    if (c.kind === 'pokemon') { if (!String(w.k).startsWith('free:') && (force || !S.prices[w.k] || S.prices[w.k].upd !== today())) tasks.push(() => fetchPrice(c, w.k)); }
+    else if (S.set.ebayUrl) { const eb = (S.ebay || {})[w.k]; if (force || !eb || Date.now() - eb.at > 6 * 3600 * 1000) tasks.push(() => fetchEbay(w)); }
+  });
+  if (!tasks.length) { wishRefreshedAt = Date.now(); return; }
+  wishRefreshing = true; const st = $('#wishStatus'); if (st) st.textContent = 'Aktualisiere ' + tasks.length + ' Preise…';
+  let fails = 0;
+  await pool(tasks.map((t) => async () => { try { await t(); } catch (e) { fails++; } }), 3, (d, t) => { const el = $('#wishStatus'); if (el) el.textContent = 'Aktualisiere Preise… ' + d + ' / ' + t; });
+  wishRefreshing = false; wishRefreshedAt = Date.now(); S.set.wishAt = Date.now(); save();
+  if (V.tab === 'liste' && !V.card) render();
+  if (fails) toast(fails + ' Preis(e) konnten nicht geladen werden');
+}
 function addWish(c, x, extra) {
   if (S.wish.some((w) => w.k === x.k && !w.done)) return false;
   S.wish.push(Object.assign({ id: uid(), c: c ? c.id : null, k: x.k, no: String(x.no || ''), name: x.name || ('#' + x.no), img: x.img || '', max: null, note: '', done: false, paid: null, at: today() }, extra || {}));
   return true;
 }
 function wishRow(w) {
-  const c = coll(w.c); const mv = wishVal(w); const img = imgUrl(w.img);
+  const c = coll(w.c); const mv = wishVal(w); const img = imgUrl(w.img); const eb = (S.ebay || {})[w.k];
   const over = w.max && mv && mv > w.max;
   return `<div class="it ${w.done ? 'done' : ''}"><button class="chk ${w.done ? 'on' : ''}" data-act="${w.done ? 'wishUndo' : 'wishBuy'}" data-id="${w.id}" aria-label="${w.done ? 'Als offen markieren' : 'Als gekauft markieren'}">${w.done ? '✓' : ''}</button>
   <button data-act="wishEdit" data-id="${w.id}" class="row" style="flex:1;text-align:left;gap:10px">${img ? `<img class="thumb" style="width:36px;height:50px" loading="lazy" src="${esc(img)}" alt="">` : ''}
-  <span style="flex:1"><b style="font-size:14px">${esc(w.name)}</b><br><span class="small mute">${c ? esc(c.name) + (w.no ? ' · #' + esc(w.no) : '') : 'ohne Kollektion'}${w.note ? ' · ' + esc(w.note) : ''}</span></span>
-  <span style="text-align:right" class="small">${w.done ? `<b>${eur(w.paid)}</b><br><span class="mute">bezahlt</span>` : `<b class="${over ? 'down' : ''}">${mv != null ? eur(mv) : '–'}</b><br><span class="mute">${w.max ? 'max ' + eur(w.max) : 'Markt'}</span>`}</span></button></div>`;
+  <span style="flex:1"><b style="font-size:14px">${esc(w.name)}</b><br><span class="small mute">${c ? esc(c.name) + (w.no ? ' · #' + esc(w.no) : '') : 'ohne Kollektion'}${w.note ? ' · ' + esc(w.note) : ''}</span>${!w.done && eb && eb.min != null ? `<br><span class="small" style="color:var(--acc)">eBay ab ${eur(eb.min)} · ${eb.count} Angebote</span>` : ''}</span>
+  <span style="text-align:right" class="small">${w.done ? `<b>${eur(w.paid)}</b><br><span class="mute">bezahlt</span>` : `<b class="${over ? 'down' : ''}">${mv != null ? eur(mv) : '–'}</b><br><span class="mute">${w.max ? 'max ' + eur(w.max) : (wishSrc(w) || 'Markt')}</span>`}</span></button></div>`;
 }
 function viewListe() {
   const open = S.wish.filter((w) => !w.done); const done = S.wish.filter((w) => w.done);
   const mv = open.reduce((a, w) => a + (wishVal(w) || 0), 0); const lim = open.reduce((a, w) => a + (w.max || 0), 0); const spent = done.reduce((a, w) => a + (w.paid || 0), 0);
   const groups = {}; open.forEach((w) => { (groups[w.c || '_'] = groups[w.c || '_'] || []).push(w); });
   const g = Object.entries(groups).map(([cid, ws]) => `<h3 style="font-size:15px;margin-top:6px">${cid === '_' ? 'Ohne Kollektion' : esc(coll(cid)?.name || 'Kollektion')} <span class="mute small">(${ws.length})</span></h3><div class="list">${ws.sort((a, b) => (parseInt(a.no, 10) || 0) - (parseInt(b.no, 10) || 0)).map(wishRow).join('')}</div>`).join('');
-  return `<div class="row sb"><h1>Einkaufsliste</h1><button class="btn sm" data-act="wishNew">+ Karte</button></div>
+  const hasTopps = open.some((w) => coll(w.c) && coll(w.c).kind !== 'pokemon');
+  return `<div class="row sb"><h1>Einkaufsliste</h1><span class="row" style="gap:6px"><button class="btn sec sm" data-act="wishRefresh" aria-label="Preise aktualisieren">↻</button><button class="btn sm" data-act="wishNew">+ Karte</button></span></div>
+  <div id="wishStatus" class="small mute">${wishRefreshing ? 'Aktualisiere Preise…' : S.set.wishAt ? 'Preise aktualisiert: ' + new Date(S.set.wishAt).toLocaleString('de-DE', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : ''}${hasTopps && !S.set.ebayUrl ? ' · Topps-Preise: eBay-Preisdienst unter Einstellungen einrichten' : ''}</div>
   <div class="box"><div class="stat" style="border:0;padding:0"><div><span>Offen</span><b>${open.length}</b></div><div><span>Marktwert</span><b>${eur(mv)}</b></div><div><span>Mein Limit</span><b>${lim ? eur(lim) : '–'}</b></div><div><span>Ausgegeben</span><b>${eur(spent)}</b></div></div></div>
   ${S.wish.length ? `<div class="row"><button class="btn sec sm" data-act="wishShare">Liste teilen / kopieren</button></div>` : ''}
   ${open.length ? g : `<div class="box empty">Keine offenen Karten.<br><br>Im Katalog eine fehlende Karte antippen → „Auf Einkaufsliste“, oder oben „+ Karte“ für alles andere.</div>`}
@@ -798,10 +831,13 @@ const wishActs = {
   },
   wishEdit: (d) => {
     const w = S.wish.find((x) => x.id === d.id);
-    sheet(`<h2>${esc(w.name)}</h2><div class="small mute">${esc(coll(w.c)?.name || 'ohne Kollektion')}${w.no ? ' · #' + esc(w.no) : ''} · Marktwert ${eur(wishVal(w))}</div>
+    const eb = (S.ebay || {})[w.k];
+    sheet(`<h2>${esc(w.name)}</h2><div class="small mute">${esc(coll(w.c)?.name || 'ohne Kollektion')}${w.no ? ' · #' + esc(w.no) : ''} · Wert ${eur(wishVal(w))} ${wishSrc(w) ? '(' + wishSrc(w) + ')' : ''}</div>
+    ${eb ? `<div class="box col" style="gap:6px"><div class="row sb"><b style="font-size:14px">eBay-Angebote (Sofort-Kaufen)</b><span class="small mute">${new Date(eb.at).toLocaleString('de-DE', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}</span></div><div class="small">ab <b>${eur(eb.min)}</b> · Median <b>${eur(eb.median)}</b> · ${eb.count} Angebote</div>${(eb.items || []).map((it) => `<a href="${esc(it.url)}" target="_blank" rel="noopener" class="small" style="display:flex;justify-content:space-between;gap:8px;padding:4px 0;border-top:1px solid var(--line)"><span style="color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(it.title)}</span><b>${eur(it.price)}</b></a>`).join('')}<div class="small mute">Angebotspreise, keine Verkaufspreise.</div></div>` : ''}
     <div class="row"><label class="f" style="flex:1">Max. Preis €<input id="eMax" inputmode="decimal" value="${w.max ? String(w.max).replace('.', ',') : ''}"></label><label class="f" style="flex:1">Notiz<input id="eNote" value="${esc(w.note)}"></label></div>
     <button class="btn" data-act="wishEditSave" data-id="${w.id}">Speichern</button><button class="btn danger" data-act="wishDel" data-id="${w.id}">Von der Liste entfernen</button>`);
   },
+  wishRefresh: () => { refreshWish(true); render(); },
   wishEditSave: (d) => { const w = S.wish.find((x) => x.id === d.id); w.max = num($('#eMax').value); w.note = $('#eNote').value.trim(); save(); closeSheet(); render(); },
   wishDel: (d) => { S.wish = S.wish.filter((x) => x.id !== d.id); save(); closeSheet(); render(); },
   wishBuy: (d) => {
@@ -839,6 +875,9 @@ function viewProfil() {
   return `<button class="back" data-tab="home">${ICON.back}Sammlung</button><h1>Einstellungen &amp; Daten</h1>
   <div class="box col"><b>Speicher</b><div class="small mute">${S.colls.length} Kollektionen · ${n} Einträge · ${ph} Fotos. Alles liegt nur auf diesem Gerät. Mach regelmäßig ein Backup (z. B. in iCloud Drive speichern).</div>
   <div class="row"><button class="btn" style="flex:1" data-act="exportData">Backup speichern</button><button class="btn sec" style="flex:1" data-act="importData">Backup laden</button></div></div>
+  <div class="box col"><b>eBay-Preisdienst (Topps)</b><div class="small mute">Zeigt aktuelle eBay-Angebotspreise in der Einkaufsliste. Kostenlos über einen eigenen Cloudflare Worker – Anleitung: <a href="https://github.com/DarkG4m3r/whiteheadcollection/blob/main/ebay-worker/ANLEITUNG.md" target="_blank" rel="noopener">ANLEITUNG.md</a>. ${S.set.ebayUrl ? '<span class="up">✓ eingerichtet</span>' : ''}</div>
+  <label class="f">Worker-Adresse<input id="ebayUrl" autocomplete="off" placeholder="https://….workers.dev" value="${esc(S.set.ebayUrl || '')}"></label>
+  <div class="row"><button class="btn" style="flex:1" data-act="ebaySave">Speichern &amp; testen</button></div></div>
   <div class="box col"><b>KI-Erkennung (OpenAI)</b><div class="small mute">Optional. Mit API-Schlüssel erkennt die App Karten per KI (Set, Nummer, Name, Parallel) – kostet pro Scan einen Bruchteil eines Cents über dein OpenAI-API-Konto. Der Schlüssel bleibt nur auf diesem Gerät. ${S.set.aiKey ? '<span class="up">✓ aktiv</span>' : ''}</div>
   <label class="f">API-Schlüssel<input id="aiKey" type="password" autocomplete="off" placeholder="sk-…" value="${esc(S.set.aiKey || '')}"></label>
   <label class="f">Modell<input id="aiModel" autocomplete="off" value="${esc(S.set.aiModel || 'gpt-5-mini')}"></label>
