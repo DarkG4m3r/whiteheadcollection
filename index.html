@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="WhiteHead">
 <meta name="theme-color" content="#0F0D0D">
 <title>WhiteHeadCollection</title>
@@ -29,7 +29,7 @@ a{color:var(--acc);text-decoration:none}
 .btn.sm{height:36px;padding:0 12px;font-size:13px;border-radius:10px}
 .btn.danger{background:transparent;border:1px solid #5a2a2a;color:var(--down)}
 .btn:disabled{opacity:.45}
-.wrap{padding:calc(var(--st) + 14px) max(16px, env(safe-area-inset-left)) calc(118px + var(--sb)) max(16px, env(safe-area-inset-right));display:flex;flex-direction:column;gap:14px;max-width:640px;margin:0 auto}
+.wrap{padding:max(16px, calc(var(--st) + 44px)) max(16px, env(safe-area-inset-left)) calc(118px + var(--sb)) max(16px, env(safe-area-inset-right));display:flex;flex-direction:column;gap:14px;max-width:640px;margin:0 auto}
 .box{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px}
 .row{display:flex;gap:10px;align-items:center}.sb{justify-content:space-between}.col{display:flex;flex-direction:column;gap:8px}
 .mute{color:var(--mute)}.small{font-size:12px}.up{color:var(--up)}.down{color:var(--down)}
@@ -96,7 +96,7 @@ svg.chart{width:100%;height:100px;display:block}
 <input type="file" id="imp" accept="application/json,.json" hidden>
 <script>
 {
-const APP_VERSION = '2026-12-12c';
+const APP_VERSION = '2026-12-12d';
 const API = 'https://api.tcgdex.net/v2/';
 const OCR_SRC = 'https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js';
 const GRADES = ['Raw', 'PSA 10', 'PSA 9', 'PSA 8', 'BGS 9.5', 'CGC 10', 'SGC 10', 'Andere'];
