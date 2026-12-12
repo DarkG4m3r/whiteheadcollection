@@ -1,0 +1,766 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="WhiteHead">
+<meta name="theme-color" content="#0F0D0D">
+<title>WhiteHeadCollection</title>
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0F0D0D;--card:#161920;--line:#232731;--line2:#2E3340;--ink:#F2F3F5;--mute:#9AA0AB;--acc:#5CC8C8;--accInk:#062221;--pur:#9B4DCA;--up:#3DD68C;--down:#FF8A7A;--st:env(safe-area-inset-top);--sb:env(safe-area-inset-bottom)}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 Inter,system-ui,sans-serif;overscroll-behavior-y:none}
+h1,h2,h3,.num{font-family:'Space Grotesk',Inter,sans-serif;margin:0}
+h1{font-size:27px;font-weight:700}h2{font-size:18px}
+button,input,select,textarea{font:inherit;color:inherit}
+input,select,textarea{font-size:16px;background:#1A1D24;border:1px solid var(--line2);border-radius:10px;padding:10px;width:100%}
+textarea{min-height:110px}
+button{cursor:pointer;border:0;background:none}
+a{color:var(--acc);text-decoration:none}
+.btn{height:46px;padding:0 16px;border-radius:12px;background:var(--acc);color:var(--accInk);font-weight:700;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.btn.sec{background:transparent;border:1px solid var(--line2);color:var(--ink);font-weight:600}
+.btn.sm{height:36px;padding:0 12px;font-size:13px;border-radius:10px}
+.btn.danger{background:transparent;border:1px solid #5a2a2a;color:var(--down)}
+.btn:disabled{opacity:.45}
+.wrap{padding:calc(var(--st) + 18px) 16px calc(110px + var(--sb));display:flex;flex-direction:column;gap:14px;max-width:640px;margin:0 auto}
+.box{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px}
+.row{display:flex;gap:10px;align-items:center}.sb{justify-content:space-between}.col{display:flex;flex-direction:column;gap:8px}
+.mute{color:var(--mute)}.small{font-size:12px}.up{color:var(--up)}.down{color:var(--down)}
+.pills{display:flex;gap:4px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:4px}
+.pills button{flex:1;height:34px;border-radius:9px;color:var(--mute);font-weight:600;font-size:13px}
+.pills button.on{background:#2A2F3A;color:var(--ink)}
+.bar{height:6px;border-radius:3px;background:#262A33;overflow:hidden}.bar i{display:block;height:100%;border-radius:3px}
+.coll{display:flex;gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;width:100%;text-align:left}
+.badge{width:42px;height:42px;border-radius:10px;display:flex;align-items:center;justify-content:center;font:700 12px 'Space Grotesk',sans-serif;flex:none;overflow:hidden;background:#222}
+.badge img{width:100%;height:100%;object-fit:contain;background:#fff}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+@media(min-width:520px){.grid{grid-template-columns:repeat(6,minmax(0,1fr))}}
+.tile{aspect-ratio:5/7;border-radius:8px;position:relative;overflow:hidden;padding:0;display:block;width:100%}
+.tile img{width:100%;height:100%;object-fit:cover;display:block}
+.tile.own{border:1px solid rgba(255,255,255,.15);background:#222}
+.tile.miss{border:1.5px dashed #3A404C;color:#8A919D}
+.tile.miss img{opacity:.22;filter:grayscale(1)}
+.tile .lab{position:absolute;left:0;right:0;bottom:0;padding:4px 5px;font-size:10px;line-height:1.2;background:linear-gradient(transparent,rgba(0,0,0,.85));color:#fff;text-align:left}
+.tile.miss .lab{background:none;color:#8A919D}
+.tile .qty{position:absolute;top:4px;right:4px;background:var(--acc);color:var(--accInk);font:700 10px Inter;border-radius:6px;padding:1px 5px}
+.list .it{display:flex;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid #1E222A;width:100%;text-align:left}
+.thumb{width:44px;height:62px;border-radius:5px;object-fit:cover;background:#262A33;flex:none}
+nav{position:fixed;left:0;right:0;bottom:0;background:#12141A;border-top:1px solid var(--line);display:flex;justify-content:space-around;align-items:flex-start;padding:8px 0 calc(8px + var(--sb));z-index:5}
+nav button{width:64px;display:flex;flex-direction:column;align-items:center;gap:3px;color:var(--mute);font-size:11px}
+nav button.on{color:var(--acc);font-weight:600}
+nav .fab{width:58px;height:58px;margin-top:-24px;border-radius:29px;background:var(--acc);color:var(--accInk);justify-content:center;box-shadow:0 6px 18px rgba(92,200,200,.35)}
+.back{display:flex;align-items:center;gap:4px;font-weight:500;min-height:40px;color:var(--acc)}
+.sheetbg{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:20;display:flex;align-items:flex-end;justify-content:center}
+.sheet{background:#12141A;border-top:1px solid var(--line);border-radius:22px 22px 0 0;width:100%;max-width:640px;max-height:92vh;overflow:auto;padding:12px 18px calc(24px + var(--sb));display:flex;flex-direction:column;gap:12px}
+.grip{width:40px;height:5px;border-radius:3px;background:#3A404C;align-self:center}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chips button{height:36px;padding:0 12px;border-radius:10px;border:1px solid var(--line2);color:#C9CDD4;font-size:13px;font-weight:500}
+.chips button.on{border-color:var(--acc);background:rgba(92,200,200,.12);color:var(--acc);font-weight:600}
+label.f{display:flex;flex-direction:column;gap:5px;font-size:12px;color:var(--mute)}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(100px + var(--sb));background:#2A2F3A;padding:10px 16px;border-radius:12px;z-index:30;font-size:14px;max-width:90vw}
+.stat{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;border-top:1px solid var(--line);padding-top:10px}
+.stat b{display:block;font-size:14px}.stat span{font-size:11px;color:var(--mute)}
+.hero{width:100%;max-width:260px;border-radius:12px;display:block;margin:0 auto;background:#222}
+.empty{text-align:center;padding:30px 10px;color:var(--mute)}
+svg.chart{width:100%;height:100px;display:block}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+#splash{position:fixed;inset:0;z-index:50;background:#0F0D0D;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;animation:spOut .45s ease-in 1.75s forwards}
+#splash img{width:min(64vw,280px);border-radius:50%;animation:spIn 1.1s cubic-bezier(.2,.9,.25,1.2) both,spGlow 1.6s ease-in-out .3s both}
+#splash .t{font:700 15px 'Space Grotesk',sans-serif;letter-spacing:.04em;color:#5CC8C8;opacity:0;animation:spTxt .6s ease-out .75s forwards}
+@keyframes spIn{0%{transform:scale(.35) rotate(-12deg);opacity:0;filter:blur(8px)}70%{opacity:1;filter:blur(0)}100%{transform:scale(1) rotate(0)}}
+@keyframes spGlow{0%,100%{box-shadow:0 0 0 rgba(155,77,202,0)}50%{box-shadow:0 0 60px rgba(155,77,202,.55),0 0 120px rgba(92,200,200,.25)}}
+@keyframes spTxt{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes spOut{to{opacity:0;visibility:hidden}}
+.chk{width:30px;height:30px;border-radius:9px;border:2px solid var(--line2);flex:none;display:flex;align-items:center;justify-content:center;color:var(--accInk)}
+.chk.on{background:var(--acc);border-color:var(--acc)}
+.done{opacity:.5}.done b{text-decoration:line-through}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}#splash{display:none}}
+</style>
+</head>
+<body>
+<div id="splash" aria-hidden="true"><img src="logo.png" alt=""><div class="t">WHITEHEAD COLLECTION</div></div>
+<main id="app"><div class="wrap"><h1>WhiteHeadCollection</h1><p class="mute">Lädt…</p></div></main>
+<nav id="nav"></nav>
+<div id="sheet"></div>
+<input type="file" id="cam" accept="image/*" capture="environment" hidden>
+<input type="file" id="imp" accept="application/json,.json" hidden>
+<script>
+{
+const API = 'https://api.tcgdex.net/v2/';
+const OCR_SRC = 'https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js';
+const GRADES = ['Raw', 'PSA 10', 'PSA 9', 'PSA 8', 'BGS 9.5', 'CGC 10', 'SGC 10', 'Andere'];
+const COLORS = ['#5CC8C8', '#9B4DCA', '#F5B841', '#5B8CFF', '#FF6B5B', '#3DD68C'];
+
+/* ---------- Speicher (IndexedDB) ---------- */
+let dbh;
+const idb = {
+  open: () => new Promise((res, rej) => {
+    const r = indexedDB.open('whiteheadcollection', 1);
+    r.onupgradeneeded = () => { r.result.createObjectStore('kv'); r.result.createObjectStore('photos'); };
+    r.onsuccess = () => { dbh = r.result; res(); };
+    r.onerror = () => rej(r.error);
+  }),
+  tx: (store, mode, fn) => new Promise((res, rej) => {
+    const t = dbh.transaction(store, mode); const s = t.objectStore(store);
+    const q = fn(s); t.oncomplete = () => res(q && q.result); t.onerror = () => rej(t.error);
+  }),
+  get: (s, k) => idb.tx(s, 'readonly', (st) => st.get(k)),
+  put: (s, k, v) => idb.tx(s, 'readwrite', (st) => st.put(v, k)),
+  del: (s, k) => idb.tx(s, 'readwrite', (st) => st.delete(k)),
+  all: (s) => new Promise((res) => {
+    const out = {}; const t = dbh.transaction(s); const c = t.objectStore(s).openCursor();
+    c.onsuccess = () => { const cur = c.result; if (cur) { out[cur.key] = cur.value; cur.continue(); } else res(out); };
+  })
+};
+
+let S = { colls: [], items: [], prices: {}, sales: {}, snaps: [], wish: [], set: { ocr: true, lang: 'de', lastColl: null } };
+const photos = {};
+let saveT;
+function save() {
+  clearTimeout(saveT);
+  saveT = setTimeout(() => { snapshot(); idb.put('kv', 'state', S).catch(() => toast('Speichern fehlgeschlagen')); }, 250);
+}
+
+/* ---------- Helfer ---------- */
+const $ = (s) => document.querySelector(s);
+const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const eur = (v) => (v == null || isNaN(v)) ? '–' : v.toLocaleString('de-DE', { style: 'currency', currency: 'EUR', maximumFractionDigits: v >= 1000 ? 0 : 2 });
+const pct = (v) => (v >= 0 ? '▲ +' : '▼ ') + v.toLocaleString('de-DE', { maximumFractionDigits: 1 }) + ' %';
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+const today = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+const daysAgo = (n) => { const d = new Date(); d.setDate(d.getDate() - n); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+const fmtD = (s) => { const [y, m, d] = s.split('-'); return d + '.' + m + '.' + y.slice(2); };
+const num = (s) => { const v = parseFloat(String(s).replace(/[^\d,.-]/g, '').replace(/\.(?=\d{3}(\D|$))/g, '').replace(',', '.')); return isNaN(v) ? null : v; };
+const median = (a) => { if (!a.length) return null; const s = [...a].sort((x, y) => x - y); const m = s.length >> 1; return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; };
+function toast(t) { document.querySelectorAll('.toast').forEach((x) => x.remove()); const d = document.createElement('div'); d.className = 'toast'; d.textContent = t; document.body.appendChild(d); setTimeout(() => d.remove(), 2600); }
+const coll = (id) => S.colls.find((c) => c.id === id);
+const imgUrl = (base, q) => base ? base + '/' + (q || 'low') + '.webp' : '';
+async function getJSON(u) { const r = await fetch(u); if (!r.ok) throw new Error(r.status); return r.json(); }
+const ICON = {
+  grid: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>',
+  list: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 5h16M4 12h16M4 19h10"/></svg>',
+  scan: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2"/><circle cx="12" cy="12" r="3.5"/></svg>',
+  trend: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg>',
+  user: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>',
+  cart: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 4h2l2.4 11h11l2-8H6.3"/><circle cx="9" cy="19.5" r="1.5"/><circle cx="17" cy="19.5" r="1.5"/></svg>',
+  gear: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg>',
+  back: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>'
+};
+
+/* ---------- Werte ---------- */
+function cardKey(c, no) { return c.kind === 'pokemon' ? null : c.id + ':' + no; }
+function estimate(k) {
+  const s = (S.sales[k] || []).slice().sort((a, b) => b.d.localeCompare(a.d)).slice(0, 5).map((x) => x.p);
+  return median(s);
+}
+function unitValue(it) {
+  if (it.val > 0) return it.val;
+  const c = coll(it.c);
+  if (c && c.kind === 'pokemon' && it.grade === 'Raw' && S.prices[it.k]) return S.prices[it.k].v;
+  const e = estimate(salesKey(it));
+  if (e != null) return e;
+  return it.buy || 0;
+}
+const itemValue = (it) => unitValue(it) * (it.qty || 1);
+const totalValue = (items = S.items) => items.reduce((a, it) => a + itemValue(it), 0);
+function snapshot() {
+  const v = Math.round(totalValue() * 100) / 100; const d = today();
+  const last = S.snaps[S.snaps.length - 1];
+  if (last && last.d === d) last.v = v; else S.snaps.push({ d, v });
+}
+function salesKey(it) { return it.k + (it.grade !== 'Raw' ? '|' + it.grade : ''); }
+
+/* ---------- TCGdex ---------- */
+let setsCache = null;
+async function loadSets(lang) {
+  if (setsCache && setsCache.lang === lang) return setsCache.list;
+  const list = await getJSON(API + lang + '/sets');
+  setsCache = { lang, list: list.reverse() };
+  return setsCache.list;
+}
+async function loadSetCards(c) {
+  const s = await getJSON(API + c.lang + '/sets/' + c.setId);
+  c.cards = (s.cards || []).map((x) => ({ k: x.id, no: x.localId, name: x.name, img: x.image || '' }));
+  c.total = c.cards.length; c.logo = s.logo || c.logo || '';
+  save();
+}
+async function fetchPrice(c, k) {
+  const d = await getJSON(API + c.lang + '/cards/' + k);
+  const cm = d.pricing && d.pricing.cardmarket;
+  if (!cm) return null;
+  const v = cm.trend ?? cm.avg ?? cm['trend-holo'] ?? cm['avg-holo'] ?? cm.avg30;
+  if (v == null) return null;
+  const p = S.prices[k] || { hist: [] };
+  p.v = v; p.avg30 = cm.avg30 ?? cm['avg30-holo']; p.low = cm.low ?? cm['low-holo']; p.avg7 = cm.avg7 ?? cm['avg7-holo']; p.upd = today(); p.rarity = d.rarity || p.rarity;
+  const h = p.hist; if (h.length && h[h.length - 1].d === p.upd) h[h.length - 1].v = v; else h.push({ d: p.upd, v });
+  if (h.length > 400) h.splice(0, h.length - 400);
+  S.prices[k] = p; return v;
+}
+async function pool(tasks, n, onProg) {
+  let i = 0, done = 0;
+  const run = async () => { while (i < tasks.length) { const t = tasks[i++]; try { await t(); } catch (e) {} onProg && onProg(++done, tasks.length); } };
+  await Promise.all(Array.from({ length: n }, run));
+}
+async function refreshPrices(keys) {
+  const tasks = keys.map(([c, k]) => () => fetchPrice(c, k));
+  await pool(tasks, 4, (d, t) => { const el = $('#prog'); if (el) el.textContent = d + ' / ' + t; });
+  save();
+}
+
+/* ---------- Diagramm ---------- */
+function chart(pts, color) {
+  if (pts.length < 2) return '<div class="small mute" style="padding:30px 0;text-align:center">Verlauf erscheint, sobald Werte an mehreren Tagen erfasst wurden.</div>';
+  const W = 320, H = 100, vs = pts.map((p) => p.v); let mn = Math.min(...vs), mx = Math.max(...vs);
+  if (mx - mn < 0.01) { mx += 1; mn -= 1; }
+  const xy = pts.map((p, i) => [(i / (pts.length - 1)) * W, H - 6 - ((p.v - mn) / (mx - mn)) * (H - 14)]);
+  const d = xy.map((p, i) => (i ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join(' ');
+  return `<svg class="chart" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="Wertverlauf"><path d="${d} L${W} ${H} L0 ${H} Z" fill="${color}" fill-opacity=".12"/><path d="${d}" fill="none" stroke="${color}" stroke-width="2.5" vector-effect="non-scaling-stroke" stroke-linejoin="round"/></svg>`;
+}
+function inRange(pts, r) { const lim = { '7T': 7, '30T': 30, '90T': 90, '1J': 365 }[r]; return lim ? pts.filter((p) => p.d >= daysAgo(lim)) : pts; }
+
+/* ---------- Navigation ---------- */
+let V = { tab: 'home', range: '30T', filter: 'all', q: '' };
+function go(o) { V = Object.assign({}, V, o); render(); window.scrollTo(0, 0); }
+function renderNav() {
+  const b = (t, label, ic) => `<button data-tab="${t}" class="${V.tab === t ? 'on' : ''}">${ic}${label}</button>`;
+  $('#nav').innerHTML = b('home', 'Sammlung', ICON.grid) + b('katalog', 'Katalog', ICON.list) +
+    `<button class="fab" data-tab="scan" aria-label="Karte scannen">${ICON.scan}</button>` + b('liste', 'Liste', ICON.cart) + b('markt', 'Markt', ICON.trend);
+}
+document.addEventListener('click', (e) => {
+  const t = e.target.closest('[data-tab]'); if (t) { go({ tab: t.dataset.tab, coll: null, card: null }); return; }
+  const a = e.target.closest('[data-act]'); if (a) { e.preventDefault(); ACT[a.dataset.act] && ACT[a.dataset.act](a.dataset, a, e); }
+});
+document.addEventListener('input', (e) => {
+  if (e.target.id === 'q') { V.q = e.target.value; const pos = e.target.selectionStart; render(); const q = $('#q'); if (q) { q.focus(); q.setSelectionRange(pos, pos); } }
+  if (e.target.id === 'setq') renderSetList();
+});
+
+function render() {
+  renderNav();
+  const v = V.card ? viewCard() : V.tab === 'home' ? viewHome() : V.tab === 'katalog' ? (V.coll ? viewSet() : viewColls()) : V.tab === 'scan' ? viewScan() : V.tab === 'markt' ? viewMarkt() : V.tab === 'liste' ? viewListe() : viewProfil();
+  $('#app').innerHTML = '<div class="wrap">' + v + '</div>';
+}
+
+function collStats(c) {
+  const its = S.items.filter((i) => i.c === c.id);
+  const uniq = new Set(its.map((i) => i.k)).size;
+  return { its, uniq, val: totalValue(its), pct: c.total ? Math.round((uniq / c.total) * 100) : 0 };
+}
+function collRow(c) {
+  const st = collStats(c);
+  const badge = c.logo ? `<span class="badge"><img src="${esc(c.logo)}.png" alt=""></span>` : `<span class="badge" style="background:${esc(c.color)};color:#111">${esc(c.name.slice(0, 3).toUpperCase())}</span>`;
+  return `<button class="coll" data-act="openColl" data-id="${c.id}">${badge}<span style="flex:1" class="col"><span class="row sb" style="font-weight:600;font-size:14px"><span>${esc(c.name)}</span><span>${eur(st.val)}</span></span><span class="bar"><i style="width:${st.pct}%;background:${esc(c.color)}"></i></span><span class="small mute">${st.uniq} / ${c.total || '?'} Karten · ${Math.max(0, (c.total || 0) - st.uniq)} fehlen</span></span></button>`;
+}
+
+/* ---------- Sammlung ---------- */
+function viewHome() {
+  const pts = inRange(S.snaps, V.range); const tv = totalValue();
+  const ch = pts.length > 1 ? tv - pts[0].v : 0; const chp = pts.length > 1 && pts[0].v > 0 ? (ch / pts[0].v) * 100 : 0;
+  const n = S.items.reduce((a, i) => a + (i.qty || 1), 0);
+  const movers = S.items.map((it) => {
+    const p = S.prices[it.k]; if (!p || p.hist.length < 2) return null;
+    const ref = p.hist.find((h) => h.d >= daysAgo(30)) || p.hist[0]; if (!ref.v) return null;
+    return { it, ch: ((p.v - ref.v) / ref.v) * 100 };
+  }).filter((x) => x && Math.abs(x.ch) > 0.1).sort((a, b) => Math.abs(b.ch) - Math.abs(a.ch)).slice(0, 4);
+  const rbtn = ['7T', '30T', '90T', '1J', 'Alle'].map((r) => `<button class="${V.range === r ? 'on' : ''}" data-act="range" data-r="${r}">${r}</button>`).join('');
+  return `<div class="row sb"><div class="row"><img src="logo.png" alt="WhiteHeadCollection" style="width:42px;height:42px;border-radius:50%"><div><div class="small mute">Gesamtwert · ${n} Karten</div><h1 style="font-size:19px;white-space:nowrap">Meine Sammlung</h1></div></div>
+  <div class="row" style="gap:6px"><button class="btn sec sm" style="white-space:nowrap" data-act="refreshAll">↻ Preise</button><button class="btn sec sm" data-tab="profil" aria-label="Einstellungen und Backup">${ICON.gear}</button></div></div>
+  <div class="box col"><div class="row" style="align-items:baseline;flex-wrap:wrap"><span class="num" style="font-size:34px;font-weight:700">${eur(tv)}</span>
+  ${pts.length > 1 ? `<span class="${ch >= 0 ? 'up' : 'down'}" style="font-weight:600;font-size:14px">${ch >= 0 ? '+' : ''}${eur(ch)} (${pct(chp)})</span>` : ''}</div>
+  ${chart(pts, ch >= 0 ? '#3DD68C' : '#FF8A7A')}<div class="pills" style="background:none;border:0;padding:0">${rbtn}</div></div>
+  <div class="row sb"><h2>Kollektionen</h2><a href="#" data-act="newColl" style="font-weight:600;font-size:14px">+ Neu</a></div>
+  ${S.colls.length ? `<div class="col" style="gap:10px">${S.colls.map(collRow).join('')}<button class="btn sec" data-act="newColl">+ Neue Kollektion</button></div>` : `<div class="box empty">Noch keine Kollektion.<br><br><button class="btn" data-act="newColl">Erste Kollektion anlegen</button></div>`}
+  ${movers.length ? `<h2>Top-Bewegungen · 30T</h2><div class="grid" style="grid-template-columns:repeat(2,minmax(0,1fr))">${movers.map((m) => `<button class="box" style="text-align:left" data-act="openCard" data-id="${m.it.id}"><div style="font-weight:600;font-size:13px">${esc(m.it.name)}</div><div class="small mute">${esc(coll(m.it.c)?.name || '')} · ${esc(m.it.no)}</div><div class="${m.ch >= 0 ? 'up' : 'down'}" style="font-weight:700;margin-top:4px">${pct(m.ch)}</div></button>`).join('')}</div>` : ''}`;
+}
+
+/* ---------- Kollektionen / Katalog ---------- */
+function viewColls() {
+  return `<div class="row sb"><h1>Katalog</h1><button class="btn sm" data-act="newColl">+ Kollektion</button></div>
+  ${S.colls.length ? `<div class="col" style="gap:10px">${S.colls.map(collRow).join('')}</div>` : `<div class="box empty">Lege eine Kollektion an: ein Pokémon-Set (Katalog wird automatisch geladen) oder eine eigene, z. B. Topps Fußball / F1 mit Checkliste.</div>`}`;
+}
+function setCards(c) {
+  if (c.kind === 'pokemon') return c.cards || [];
+  return c.checklist || [];
+}
+function viewSet() {
+  const c = coll(V.coll); if (!c) return '';
+  const st = collStats(c); const owned = {};
+  st.its.forEach((i) => { owned[i.k] = (owned[i.k] || 0) + (i.qty || 1); });
+  const firstPhoto = {}; st.its.forEach((i) => { if (!firstPhoto[i.k] && photos[i.id]) firstPhoto[i.k] = photos[i.id]; });
+  let cards = setCards(c).map((x) => ({ ...x, k: c.kind === 'pokemon' ? x.k : cardKey(c, x.no) }));
+  const missing = cards.filter((x) => !owned[x.k]);
+  const q = V.q.trim().toLowerCase();
+  if (V.filter === 'own') cards = cards.filter((x) => owned[x.k]); else if (V.filter === 'miss') cards = cards.filter((x) => !owned[x.k]);
+  if (q) cards = cards.filter((x) => (x.name || '').toLowerCase().includes(q) || String(x.no).toLowerCase() === q);
+  let missCost = 0, known = 0;
+  missing.forEach((x) => { const v = c.kind === 'pokemon' ? S.prices[x.k]?.v : estimate(x.k); if (v != null) { missCost += v; known++; } });
+  const tiles = cards.slice(0, 400).map((x) => {
+    const o = owned[x.k]; const img = firstPhoto[x.k] || imgUrl(x.img);
+    return `<button class="tile ${o ? 'own' : 'miss'}" data-act="tile" data-k="${esc(x.k)}">${img ? `<img loading="lazy" src="${esc(img)}" alt="">` : ''}${o > 1 ? `<span class="qty">${o}×</span>` : ''}<span class="lab">#${esc(x.no)}<br>${esc(x.name || '')}</span></button>`;
+  }).join('');
+  const tot = setCards(c).length;
+  return `<button class="back" data-act="closeColl">${ICON.back}Katalog</button>
+  <div class="row sb" style="align-items:flex-end"><div><h1 style="font-size:24px">${esc(c.name)}</h1><div class="small mute">${c.kind === 'pokemon' ? 'Pokémon · ' + (c.lang === 'de' ? 'Deutsch' : 'Englisch') : 'Eigene Kollektion'} · ${tot} Karten · ${eur(st.val)}</div></div>
+  <div style="text-align:right"><div class="num" style="font-size:22px;font-weight:700;color:${esc(c.color)}">${st.pct} %</div><div class="small mute">${st.uniq} / ${tot}</div></div></div>
+  <div class="bar" style="height:8px"><i style="width:${st.pct}%;background:${esc(c.color)}"></i></div>
+  ${c.kind === 'pokemon' && !c.cards ? `<div class="box empty">Katalog wird geladen…</div>` : ''}
+  <div class="pills"><button class="${V.filter === 'all' ? 'on' : ''}" data-act="filter" data-f="all">Alle ${tot}</button><button class="${V.filter === 'own' ? 'on' : ''}" data-act="filter" data-f="own">Habe ${st.uniq}</button><button class="${V.filter === 'miss' ? 'on' : ''}" data-act="filter" data-f="miss">Fehlen ${missing.length}</button></div>
+  <input id="q" type="search" placeholder="Name oder Nummer suchen" value="${esc(V.q)}">
+  <div class="box row sb" style="padding:10px 12px"><span class="small"><b>${missing.length} fehlen</b> · ${known ? 'ca. ' + eur(missCost) + ' zum Vervollständigen' + (known < missing.length ? ' (' + known + ' Preise bekannt)' : '') : 'Preise unbekannt'}</span>
+  ${c.kind === 'pokemon' && missing.length ? `<button class="btn sm sec" data-act="missPrices">Preise laden</button>` : ''}</div>
+  ${missing.length ? `<button class="btn sec sm" data-act="wishAllMissing" style="align-self:flex-start">${ICON.cart} Alle fehlenden auf die Einkaufsliste</button>` : ''}
+  <div id="prog" class="small mute"></div>
+  <div class="grid">${tiles || '<div class="mute small">Keine Karten.</div>'}</div>
+  <div class="row" style="margin-top:10px"><button class="btn sec sm" data-act="editColl">Kollektion bearbeiten</button></div>`;
+}
+
+/* ---------- Markt ---------- */
+function viewMarkt() {
+  const q = V.q.trim().toLowerCase();
+  let its = S.items.slice().sort((a, b) => itemValue(b) - itemValue(a));
+  if (q) its = its.filter((i) => (i.name + ' ' + i.no + ' ' + (coll(i.c)?.name || '')).toLowerCase().includes(q));
+  return `<h1>Markt</h1><div class="small mute">Alle deiner Karten, nach Wert sortiert. Pokémon: Cardmarket-Trend. Topps: Median deiner letzten 5 eingetragenen Verkäufe.</div>
+  <input id="q" type="search" placeholder="Karte suchen" value="${esc(V.q)}">
+  <div class="list">${its.map(itemRow).join('') || '<div class="empty">Noch keine Karten. Tippe auf den Scan-Knopf.</div>'}</div>`;
+}
+function itemRow(it) {
+  const c = coll(it.c); const img = photos[it.id] || imgUrl(it.img);
+  const src = it.val > 0 ? 'manuell' : (c?.kind === 'pokemon' && it.grade === 'Raw' && S.prices[it.k]) ? 'Cardmarket' : estimate(salesKey(it)) != null ? 'Schätzung' : it.buy ? 'Kaufpreis' : 'kein Wert';
+  return `<button class="it" data-act="openCard" data-id="${it.id}">${img ? `<img class="thumb" loading="lazy" src="${esc(img)}" alt="">` : '<span class="thumb"></span>'}
+  <span style="flex:1"><b style="font-size:14px">${esc(it.name)}</b><br><span class="small mute">${esc(c?.name || '')} · #${esc(it.no)} · ${esc(it.grade)}${it.qty > 1 ? ' · ' + it.qty + '×' : ''}</span></span>
+  <span style="text-align:right"><b>${eur(itemValue(it))}</b><br><span class="small mute">${src}</span></span></button>`;
+}
+
+/* ---------- Karte (Detail) ---------- */
+function viewCard() {
+  const it = S.items.find((i) => i.id === V.card); if (!it) { V.card = null; return viewHome(); }
+  const c = coll(it.c); const p = S.prices[it.k]; const sk = salesKey(it); const sales = (S.sales[sk] || []).slice().sort((a, b) => b.d.localeCompare(a.d));
+  const img = photos[it.id] || imgUrl(it.img, 'high');
+  const uv = unitValue(it); const buy = it.buy || 0; const roi = buy ? ((uv - buy) / buy) * 100 : null;
+  const isPk = c?.kind === 'pokemon';
+  const ebayQ = encodeURIComponent([c?.name, it.name, '#' + it.no, it.grade !== 'Raw' ? it.grade : ''].filter(Boolean).join(' '));
+  const pts = isPk && it.grade === 'Raw' && p ? p.hist : sales.slice().reverse().map((s) => ({ d: s.d, v: s.p }));
+  return `<button class="back" data-act="closeCard">${ICON.back}Zurück</button>
+  <div class="row" style="align-items:flex-start;gap:14px">${img ? `<img src="${esc(img)}" alt="" style="width:96px;border-radius:8px">` : '<span class="thumb" style="width:96px;height:134px"></span>'}
+  <div class="col" style="gap:3px;flex:1"><h1 style="font-size:23px">${esc(it.name)}</h1><div class="small mute">${esc(c?.name || '')} · #${esc(it.no)}${p?.rarity ? ' · ' + esc(p.rarity) : ''}</div>
+  ${roi != null ? `<div class="small ${roi >= 0 ? 'up' : 'down'}" style="font-weight:600;margin-top:4px">Einkauf ${eur(buy)} · ${pct(roi)}</div>` : ''}
+  ${photos[it.id] && it.img ? `<button class="small" style="color:var(--acc);text-align:left;padding:4px 0" data-act="swapImg">Offizielles Bild zeigen</button>` : ''}</div></div>
+  <div class="chips">${GRADES.map((g) => `<button class="${it.grade === g ? 'on' : ''}" data-act="grade" data-g="${g}">${g}</button>`).join('')}</div>
+  <div class="box col"><div class="row sb" style="align-items:baseline"><div><div class="small mute">${it.val > 0 ? 'Wert (manuell)' : isPk && it.grade === 'Raw' ? 'Cardmarket-Trend' : 'Geschätzter Wert'}</div><div class="num" style="font-size:30px;font-weight:700">${eur(uv)}</div></div>${it.qty > 1 ? `<div class="mute small">${it.qty}× = ${eur(uv * it.qty)}</div>` : ''}</div>
+  ${chart(pts, '#5CC8C8')}
+  ${isPk && it.grade === 'Raw' && p ? `<div class="stat"><div><span>Trend</span><b>${eur(p.v)}</b></div><div><span>Ø 7T</span><b>${eur(p.avg7)}</b></div><div><span>Ø 30T</span><b>${eur(p.avg30)}</b></div><div><span>Ab</span><b>${eur(p.low)}</b></div></div><div class="small mute">Stand ${fmtD(p.upd)} · Quelle TCGdex/Cardmarket</div>`
+    : `<div class="stat"><div><span>Median</span><b>${eur(estimate(sk))}</b></div><div><span>Letzter</span><b>${eur(sales[0]?.p)}</b></div><div><span>Verkäufe</span><b>${sales.length}</b></div><div><span>Hoch</span><b>${eur(sales.length ? Math.max(...sales.map((s) => s.p)) : null)}</b></div></div>`}
+  <div class="row" style="flex-wrap:wrap">${isPk && it.grade === 'Raw' ? `<button class="btn sm sec" data-act="priceOne">Preis aktualisieren</button>` : ''}<a class="btn sm sec" href="https://www.ebay.de/sch/i.html?_nkw=${ebayQ}&LH_Sold=1&LH_Complete=1" target="_blank" rel="noopener">eBay: verkaufte ansehen ↗</a></div></div>
+  ${!(isPk && it.grade === 'Raw') ? `<div class="box col"><h3 style="font-size:16px">Verkäufe eintragen (${esc(it.grade)})</h3>
+  <div class="small mute">Bei eBay die verkauften Angebote ansehen und Preise hier eintragen. Mehrere auf einmal: durch Leerzeichen oder Zeilen trennen, z. B. „12,50 15 9,99“.</div>
+  <textarea id="salesIn" style="min-height:60px" placeholder="Preise in €"></textarea>
+  <div class="row"><select id="salesSrc" style="flex:1"><option>eBay</option><option>Cardmarket</option><option>Vinted</option><option>Andere</option></select><button class="btn sm" data-act="addSales">Hinzufügen</button></div>
+  <div class="list">${sales.map((s) => `<div class="it" style="justify-content:space-between"><span><span style="font-size:14px">${fmtD(s.d)} · ${esc(s.src)}</span></span><span class="row"><b>${eur(s.p)}</b><button class="small mute" data-act="delSale" data-sid="${s.id}" aria-label="Verkauf löschen" style="padding:6px">✕</button></span></div>`).join('')}</div></div>` : ''}
+  <div class="box col"><h3 style="font-size:16px">Meine Karte</h3>
+  <div class="row"><label class="f" style="flex:1">Kaufpreis €<input id="fBuy" inputmode="decimal" value="${it.buy ? String(it.buy).replace('.', ',') : ''}"></label><label class="f" style="width:90px">Anzahl<input id="fQty" inputmode="numeric" value="${it.qty || 1}"></label></div>
+  <label class="f">Wert manuell festlegen € (leer = automatisch)<input id="fVal" inputmode="decimal" value="${it.val ? String(it.val).replace('.', ',') : ''}"></label>
+  <label class="f">Notiz<input id="fNote" value="${esc(it.note || '')}"></label>
+  <div class="row"><button class="btn" style="flex:1" data-act="saveItem">Speichern</button><button class="btn danger" data-act="delItem">Entfernen</button></div>
+  <label class="f">Foto ersetzen<input type="file" accept="image/*" id="rePhoto"></label></div>`;
+}
+
+/* ---------- Scan ---------- */
+let SC = null; // {photo, ocrCanvas, cands, pick, grade, status}
+function viewScan() {
+  if (!S.colls.length) return `<h1>Karte scannen</h1><div class="box empty">Lege zuerst eine Kollektion an.<br><br><button class="btn" data-act="newColl">Kollektion anlegen</button></div>`;
+  const cid = S.set.lastColl && coll(S.set.lastColl) ? S.set.lastColl : S.colls[0].id; S.set.lastColl = cid;
+  const c = coll(cid);
+  const opts = S.colls.map((x) => `<option value="${x.id}" ${x.id === cid ? 'selected' : ''}>${esc(x.name)}</option>`).join('');
+  let body = '';
+  if (!SC) {
+    body = `<button class="box empty" data-act="shoot" style="width:100%;border-style:dashed;padding:50px 10px"><span style="color:var(--acc)">${ICON.scan}</span><br><b style="color:var(--ink);font-size:16px">Foto aufnehmen</b><br><span class="small">Karte flach, gut beleuchtet, ganze Karte im Bild</span></button>
+    <div class="small mute">Erkennung: ${S.set.aiKey ? 'KI (OpenAI) – Set, Nummer, Name und Parallel.' : S.set.ocr ? 'Text der Karte (Nummer wie „199/165“ und Name) wird gelesen und im Katalog gesucht.' : 'aus – Karte wird von Hand gewählt.'}</div>`;
+  } else {
+    const p = SC.pick;
+    const cands = (SC.cands || []).slice(0, 6);
+    body = `<div class="row" style="align-items:flex-start;gap:12px"><img src="${SC.photo}" alt="Foto" style="width:110px;border-radius:8px">
+    <div class="col" style="flex:1;gap:4px">${SC.status ? `<div class="small mute">${esc(SC.status)}</div>` : ''}
+    ${p ? `<div class="small up" style="font-weight:600">${SC.auto ? '✓ Erkannt' : 'Ausgewählt'}</div><div class="num" style="font-size:20px;font-weight:700">${esc(p.name || 'Karte')}</div><div class="small mute">#${esc(p.no)} · ${esc(c.name)}</div>` : `<div class="small">Keine sichere Erkennung – bitte unten suchen.</div>`}</div></div>
+    ${SC.ai ? `<div class="box small" style="padding:10px 12px"><b>KI:</b> ${esc([SC.ai.year, SC.ai.set].filter(Boolean).join(' '))} · ${SC.ai.number ? '#' + esc(SC.ai.number) + (SC.ai.total ? '/' + esc(SC.ai.total) : '') + ' · ' : ''}${esc(SC.ai.name)}${SC.ai.parallel ? ' · ' + esc(SC.ai.parallel) : ''}${SC.ai.confidence !== '' && !isNaN(SC.ai.confidence) ? ' <span class="mute">(' + Math.round(SC.ai.confidence * 100) + ' % sicher)</span>' : ''}</div>` : ''}
+    ${cands.length > 1 ? `<div class="small mute">Andere Treffer</div><div class="chips">${cands.map((x) => `<button class="${p && p.k === x.k ? 'on' : ''}" data-act="pick" data-k="${esc(x.k)}">#${esc(x.no)} ${esc(x.name || '')}</button>`).join('')}</div>` : ''}
+    <input id="pickq" type="search" placeholder="Im Katalog suchen (Name oder Nummer)" data-act-input="pickq">
+    <div id="pickres" class="chips"></div>
+    <div class="small mute">Zustand</div><div class="chips">${GRADES.map((g) => `<button class="${SC.grade === g ? 'on' : ''}" data-act="scGrade" data-g="${g}">${g}</button>`).join('')}</div>
+    <div class="row"><label class="f" style="flex:1">Kaufpreis €<input id="scBuy" inputmode="decimal" placeholder="optional"></label><label class="f" style="width:90px">Anzahl<input id="scQty" inputmode="numeric" value="1"></label></div>
+    <div class="row"><button class="btn sec" data-act="scReset">Neu</button><button class="btn" style="flex:1" data-act="scAdd" ${p ? '' : 'disabled'}>Zur Sammlung hinzufügen</button></div>`;
+  }
+  return `<h1>Karte scannen</h1><label class="f">Kollektion<select id="scColl" data-act-change="scColl">${opts}</select></label>${body}`;
+}
+document.addEventListener('change', async (e) => {
+  if (e.target.id === 'scColl') { S.set.lastColl = e.target.value; save(); const c = coll(e.target.value); await ensureCards(c); if (SC) runMatch(); render(); }
+  if (e.target.id === 'cam' && e.target.files[0]) { const f = e.target.files[0]; e.target.value = ''; handlePhotoWrap(f); }
+  if (e.target.id === 'imp' && e.target.files[0]) { importData(e.target.files[0]); e.target.value = ''; }
+  if (e.target.id === 'rePhoto' && e.target.files[0]) { const d = await shrink(e.target.files[0], 800, 0.82); photos[V.card] = d; await idb.put('photos', V.card, d); render(); }
+});
+document.addEventListener('input', (e) => {
+  if (e.target.id !== 'pickq') return;
+  const c = coll(S.set.lastColl); const q = e.target.value.trim().toLowerCase(); const out = $('#pickres');
+  if (!q) { out.innerHTML = ''; return; }
+  const res = allCards(c).filter((x) => (x.name || '').toLowerCase().includes(q) || String(x.no).toLowerCase().replace(/^0+/, '') === q.replace(/^0+/, '')).slice(0, 12);
+  out.innerHTML = res.map((x) => `<button data-act="pick" data-k="${esc(x.k)}">#${esc(x.no)} ${esc(x.name || '')}</button>`).join('') || '<span class="small mute">Nichts gefunden</span>';
+});
+function allCards(c) { return setCards(c).map((x) => ({ ...x, k: c.kind === 'pokemon' ? x.k : cardKey(c, x.no) })); }
+async function ensureCards(c) { if (c && c.kind === 'pokemon' && !c.cards) { try { await loadSetCards(c); } catch (e) { toast('Katalog konnte nicht geladen werden'); } } }
+
+function shrink(file, max, q) {
+  return new Promise((res, rej) => {
+    const u = URL.createObjectURL(file); const im = new Image();
+    im.onload = () => { const s = Math.min(1, max / Math.max(im.width, im.height)); const cv = document.createElement('canvas'); cv.width = Math.round(im.width * s); cv.height = Math.round(im.height * s); cv.getContext('2d').drawImage(im, 0, 0, cv.width, cv.height); URL.revokeObjectURL(u); res(q ? cv.toDataURL('image/jpeg', q) : cv); };
+    im.onerror = rej; im.src = u;
+  });
+}
+let ocrLib = null;
+function loadOCR() {
+  if (ocrLib) return ocrLib;
+  ocrLib = new Promise((res, rej) => { const s = document.createElement('script'); s.src = OCR_SRC; s.onload = () => res(window.Tesseract); s.onerror = rej; document.head.appendChild(s); });
+  return ocrLib;
+}
+async function handlePhoto(f) {
+  const c = coll(S.set.lastColl);
+  SC = { photo: await shrink(f, 800, 0.82), grade: 'Raw', cands: [], pick: null, status: '', auto: false, text: '' };
+  render();
+  await ensureCards(c);
+  if (S.set.aiKey) {
+    SC.status = 'KI erkennt die Karte…'; render();
+    try {
+      const ai = await aiRecognize(await shrink(f, 1024, 0.85), c); SC.ai = ai;
+      SC.text = [ai.name, ai.set, ai.number ? '#' + ai.number : '', ai.number && ai.total ? ai.number + '/' + ai.total : ''].join(' ');
+      SC.status = ''; runMatch(); render(); return;
+    } catch (e) { SC.status = 'KI-Erkennung fehlgeschlagen (' + String(e.message || e).slice(0, 80) + ')' + (S.set.ocr ? ' – nutze Texterkennung…' : ''); render(); }
+  }
+  if (!S.set.ocr) { render(); return; }
+  SC.status = 'Lese Karte… (beim ersten Mal wird die Texterkennung geladen)'; render();
+  try {
+    const T = await loadOCR(); const cv = await shrink(f, 1600);
+    const r = await T.recognize(cv, 'eng'); SC.text = r.data.text || '';
+    SC.status = ''; runMatch();
+  } catch (e) { SC.status = 'Texterkennung fehlgeschlagen – bitte von Hand suchen.'; }
+  render();
+}
+function runMatch() {
+  if (!SC) return; const c = coll(S.set.lastColl); const txt = (SC.text || '').toLowerCase(); const cards = allCards(c);
+  const nums = new Set();
+  (txt.match(/(\d{1,3})\s*[\/|]\s*\d{2,3}/g) || []).forEach((m) => nums.add(String(parseInt(m, 10))));
+  if (c.kind !== 'pokemon') (txt.match(/(?:#|no\.?\s?)\s?(\d{1,4})/g) || []).forEach((m) => nums.add(String(parseInt(m.replace(/\D/g, ''), 10))));
+  if (SC.ai && SC.ai.number) nums.add(String(SC.ai.number).replace(/^#/, '').replace(/^0+(?=\d)/, ''));
+  const words = txt.replace(/[^a-zäöüßé0-9 ]/g, ' ');
+  const sc = cards.map((x) => {
+    let s = 0; const n = String(x.no).replace(/^0+/, '');
+    if (nums.has(n)) s += 3;
+    const nm = (x.name || '').toLowerCase().replace(/[^a-zäöüßé0-9 ]/g, ' ').trim();
+    if (nm.length >= 3) {
+      if (words.includes(nm)) s += 2;
+      else { const parts = nm.split(/\s+/).filter((w) => w.length >= 4); if (parts.length && parts.some((w) => words.includes(w))) s += 1; }
+    }
+    return { x, s };
+  }).filter((o) => o.s > 0).sort((a, b) => b.s - a.s);
+  SC.cands = sc.map((o) => o.x); SC.pick = sc[0] && sc[0].s >= 2 ? sc[0].x : null; SC.auto = !!SC.pick;
+  if (!SC.pick && SC.ai && SC.ai.number && c.kind !== 'pokemon') { SC.pick = { k: cardKey(c, String(SC.ai.number)), no: String(SC.ai.number), name: SC.ai.name || '' }; SC.auto = true; }
+}
+async function aiRecognize(dataUrl, c) {
+  const prompt = 'Identifiziere diese Sammelkarte. Kontext: Kollektion "' + c.name + '" (' + (c.kind === 'pokemon' ? 'Pokémon-Sammelkartenspiel' : 'Sportkarten, z. B. Topps Fußball oder Formel 1') + '). ' +
+    'Antworte nur mit einem JSON-Objekt: {"name": Name des Pokémon bzw. Spielers/Fahrers wie auf der Karte gedruckt, "number": Kartennummer ohne Gesamtzahl (z. B. "199" oder "25" oder "TG05"), "total": aufgedruckte Gesamtzahl oder "", ' +
+    '"set": Set bzw. Produkt, "year": Jahr oder "", "parallel": Parallel/Variante (z. B. Refractor, Gold /50, Reverse Holo) oder "", "language": Sprache der Karte, "confidence": Zahl 0 bis 1}.';
+  const model = S.set.aiModel || 'gpt-5-mini';
+  const body = { model, response_format: { type: 'json_object' }, messages: [{ role: 'user', content: [{ type: 'text', text: prompt }, { type: 'image_url', image_url: { url: dataUrl, detail: 'high' } }] }] };
+  if (/^gpt-5/.test(model)) body.reasoning_effort = 'minimal';
+  const r = await fetch('https://api.openai.com/v1/chat/completions', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + S.set.aiKey }, body: JSON.stringify(body) });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error((j.error && j.error.message) || ('HTTP ' + r.status));
+  const o = JSON.parse(j.choices[0].message.content || '{}');
+  ['name', 'number', 'total', 'set', 'year', 'parallel', 'language'].forEach((k) => { o[k] = o[k] == null ? '' : String(o[k]).trim(); });
+  return o;
+}
+
+/* ---------- Bottom-Sheet ---------- */
+function sheet(html) { $('#sheet').innerHTML = `<div class="sheetbg" data-act="sheetBg"><div class="sheet" role="dialog" aria-modal="true"><div class="grip"></div>${html}</div></div>`; }
+function closeSheet() { $('#sheet').innerHTML = ''; }
+let NC = { kind: 'pokemon', lang: 'de', color: COLORS[0] };
+function newCollSheet(edit) {
+  const c = edit ? coll(V.coll) : null;
+  if (c) NC = { kind: c.kind, lang: c.lang, color: c.color };
+  const colors = COLORS.map((x) => `<button aria-label="Farbe ${x}" data-act="ncColor" data-c="${x}" style="width:36px;height:36px;border-radius:18px;background:${x};border:3px solid ${NC.color === x ? '#fff' : 'transparent'}"></button>`).join('');
+  sheet(`<h2>${c ? 'Kollektion bearbeiten' : 'Neue Kollektion'}</h2>
+  ${c ? '' : `<div class="pills"><button class="${NC.kind === 'pokemon' ? 'on' : ''}" data-act="ncKind" data-k="pokemon">Pokémon-Set</button><button class="${NC.kind === 'custom' ? 'on' : ''}" data-act="ncKind" data-k="custom">Eigene (Topps …)</button></div>`}
+  ${NC.kind === 'pokemon' && !c ? `<div class="row"><input id="setq" type="search" placeholder="Set suchen, z. B. 151" style="flex:1"><select id="nclang" data-act-change="lang" style="width:90px"><option value="de" ${NC.lang === 'de' ? 'selected' : ''}>DE</option><option value="en" ${NC.lang === 'en' ? 'selected' : ''}>EN</option></select></div><div id="setlist" class="col" style="gap:6px"><div class="small mute">Lade Sets…</div></div>`
+    : `<label class="f">Name<input id="ncName" value="${esc(c ? c.name : '')}" placeholder="z. B. Topps Chrome F1 2025"></label>
+  ${NC.kind === 'custom' ? `<label class="f">Anzahl Karten im Set<input id="ncTotal" inputmode="numeric" value="${c ? c.total || '' : ''}" placeholder="z. B. 200"></label>
+  <label class="f">Checkliste (optional) – eine Karte pro Zeile: Nummer und Name<textarea id="ncList" placeholder="1 Max Verstappen&#10;2 Lando Norris&#10;3 Charles Leclerc">${c ? esc((c.checklist || []).filter((x) => x.name).map((x) => x.no + ' ' + x.name).join('\n')) : ''}</textarea></label>
+  <div class="small mute">Checklisten findest du z. B. auf Beckett oder Cardboard Connection – einfach kopieren und einfügen.</div>` : ''}`}
+  <div class="row">${colors}</div>
+  ${NC.kind === 'custom' || c ? `<button class="btn" data-act="ncSave">${c ? 'Speichern' : 'Anlegen'}</button>` : ''}
+  ${c ? `<button class="btn danger" data-act="delColl">Kollektion löschen</button>` : ''}`);
+  if (NC.kind === 'pokemon' && !c) loadSets(NC.lang).then(renderSetList).catch(() => { const l = $('#setlist'); if (l) l.innerHTML = '<div class="small down">Sets konnten nicht geladen werden (Internet?).</div>'; });
+}
+function renderSetList() {
+  const l = $('#setlist'); if (!l || !setsCache) return;
+  const q = ($('#setq')?.value || '').trim().toLowerCase();
+  const list = setsCache.list.filter((s) => !q || s.name.toLowerCase().includes(q) || s.id.toLowerCase().includes(q)).slice(0, 40);
+  l.innerHTML = list.map((s) => `<button class="coll" data-act="pickSet" data-id="${esc(s.id)}">${s.logo ? `<span class="badge"><img src="${esc(s.logo)}.png" alt=""></span>` : '<span class="badge"></span>'}<span style="flex:1"><b style="font-size:14px">${esc(s.name)}</b><br><span class="small mute">${esc(s.id)} · ${s.cardCount?.total ?? '?'} Karten</span></span></button>`).join('') || '<div class="small mute">Kein Set gefunden.</div>';
+}
+document.addEventListener('change', (e) => { if (e.target.id === 'nclang') { NC.lang = e.target.value; newCollSheet(); } });
+
+function parseChecklist(txt, total) {
+  const out = []; const seen = new Set();
+  (txt || '').split(/\r?\n/).forEach((line) => {
+    const m = line.trim().match(/^#?\s*([A-Za-z]{0,4}-?\d+[A-Za-z]?)[\s;,.:\t-]+(.+)$/);
+    if (m && !seen.has(m[1])) { seen.add(m[1]); out.push({ no: m[1], name: m[2].trim().slice(0, 80) }); }
+  });
+  for (let i = 1; i <= (total || 0); i++) if (!seen.has(String(i))) out.push({ no: String(i), name: '' });
+  out.sort((a, b) => (parseInt(a.no.replace(/\D/g, ''), 10) || 0) - (parseInt(b.no.replace(/\D/g, ''), 10) || 0) || a.no.localeCompare(b.no));
+  return out;
+}
+
+/* ---------- Aktionen ---------- */
+const ACT = {
+  range: (d) => go({ range: d.r }),
+  filter: (d) => go({ filter: d.f }),
+  newColl: () => { NC = { kind: 'pokemon', lang: S.set.lang || 'de', color: COLORS[S.colls.length % COLORS.length] }; newCollSheet(); },
+  editColl: () => newCollSheet(true),
+  ncKind: (d) => { NC.kind = d.k; newCollSheet(); },
+  ncColor: (d) => { NC.color = d.c; const ed = !!(V.coll && $('#sheet h2')?.textContent.includes('bearbeiten')); newCollSheet(ed); },
+  sheetBg: (d, el, e) => { if (e.target === el) closeSheet(); },
+  pickSet: async (d) => {
+    const s = setsCache.list.find((x) => x.id === d.id);
+    const c = { id: uid(), kind: 'pokemon', lang: NC.lang, setId: s.id, name: s.name, logo: s.logo || '', total: s.cardCount?.total || 0, color: NC.color };
+    S.colls.push(c); S.set.lang = NC.lang; S.set.lastColl = c.id; save(); closeSheet();
+    go({ tab: 'katalog', coll: c.id, filter: 'all', q: '' });
+    try { await loadSetCards(c); } catch (e) { toast('Katalog konnte nicht geladen werden'); }
+    render();
+  },
+  ncSave: () => {
+    const name = $('#ncName').value.trim(); if (!name) { toast('Bitte einen Namen eingeben'); return; }
+    let c = $('#sheet h2').textContent.includes('bearbeiten') ? coll(V.coll) : null;
+    if (!c) { c = { id: uid(), kind: NC.kind }; S.colls.push(c); }
+    c.name = name; c.color = NC.color;
+    if (c.kind === 'custom') { const tot = parseInt($('#ncTotal').value, 10) || 0; c.checklist = parseChecklist($('#ncList').value, tot); c.total = c.checklist.length; }
+    S.set.lastColl = c.id; save(); closeSheet(); go({ tab: 'katalog', coll: c.id, filter: 'all', q: '' });
+  },
+  delColl: () => {
+    const c = coll(V.coll); const n = S.items.filter((i) => i.c === c.id).length;
+    sheet(`<h2>„${esc(c.name)}“ löschen?</h2><div class="mute">Auch ${n} Karte(n) darin werden entfernt. Das lässt sich nicht rückgängig machen.</div><button class="btn danger" data-act="delCollYes">Endgültig löschen</button><button class="btn sec" data-act="closeSheet">Abbrechen</button>`);
+  },
+  delCollYes: () => { const id = V.coll; S.items.filter((i) => i.c === id).forEach((i) => { delete photos[i.id]; idb.del('photos', i.id); }); S.items = S.items.filter((i) => i.c !== id); S.colls = S.colls.filter((c) => c.id !== id); save(); closeSheet(); go({ tab: 'katalog', coll: null }); },
+  closeSheet,
+  openColl: async (d) => { go({ tab: 'katalog', coll: d.id, filter: 'all', q: '', card: null }); const c = coll(d.id); if (c.kind === 'pokemon' && !c.cards) { await ensureCards(c); render(); } },
+  closeColl: () => go({ coll: null, q: '' }),
+  tile: (d) => {
+    const c = coll(V.coll); const mine = S.items.filter((i) => i.c === c.id && i.k === d.k);
+    if (mine.length === 1) return go({ card: mine[0].id });
+    const x = allCards(c).find((y) => y.k === d.k); if (!x) return;
+    const pv = c.kind === 'pokemon' ? S.prices[x.k]?.v : estimate(x.k);
+    sheet(`<div class="row" style="gap:14px">${x.img ? `<img src="${esc(imgUrl(x.img))}" alt="" style="width:90px;border-radius:8px">` : ''}<div><h2>${esc(x.name || 'Karte #' + x.no)}</h2><div class="small mute">#${esc(x.no)} · ${esc(c.name)}</div><div style="margin-top:6px">${pv != null ? 'Wert ca. <b>' + eur(pv) + '</b>' : '<span class="mute small">Preis unbekannt</span>'}</div></div></div>
+    ${mine.length ? `<div class="list">${mine.map(itemRow).join('')}</div>` : ''}
+    <button class="btn" data-act="addDirect" data-k="${esc(x.k)}">${mine.length ? 'Weitere hinzufügen' : 'Habe ich – hinzufügen'}</button>
+    <button class="btn sec" data-act="scanFor" data-k="${esc(x.k)}">Mit Foto hinzufügen</button>
+    ${!mine.length ? (S.wish.some((w) => w.k === x.k && !w.done) ? `<div class="small up" style="text-align:center">✓ Steht auf der Einkaufsliste</div>` : `<button class="btn sec" data-act="wishOne" data-k="${esc(x.k)}">${ICON.cart} Auf Einkaufsliste</button>`) : ''}`);
+    if (c.kind === 'pokemon' && pv == null) fetchPrice(c, x.k).then((v) => { if (v != null) { save(); ACT.tile(d); } }).catch(() => {});
+  },
+  addDirect: async (d) => { const c = coll(V.coll); const x = allCards(c).find((y) => y.k === d.k); const it = addItem(c, x, 'Raw', null, 1, null); closeSheet(); go({ card: it.id }); if (c.kind === 'pokemon') { try { await fetchPrice(c, x.k); save(); render(); } catch (e) {} } },
+  scanFor: (d) => { const c = coll(V.coll); S.set.lastColl = c.id; const x = allCards(c).find((y) => y.k === d.k); closeSheet(); SC = null; go({ tab: 'scan', coll: null }); SC_PRESET = x; $('#cam').click(); },
+  openCard: (d) => go({ card: d.id }),
+  closeCard: () => go({ card: null }),
+  grade: (d) => { const it = S.items.find((i) => i.id === V.card); it.grade = d.g; save(); render(); },
+  swapImg: () => { const it = S.items.find((i) => i.id === V.card); const big = imgUrl(it.img, 'high'); sheet(`<img class="hero" src="${esc(big)}" alt=""><button class="btn sec" data-act="closeSheet">Schließen</button>`); },
+  priceOne: async () => { const it = S.items.find((i) => i.id === V.card); try { await fetchPrice(coll(it.c), it.k); save(); toast('Preis aktualisiert'); } catch (e) { toast('Kein Preis verfügbar'); } render(); },
+  addSales: () => {
+    const it = S.items.find((i) => i.id === V.card); const k = salesKey(it); const src = $('#salesSrc').value;
+    const vals = ($('#salesIn').value.match(/\d+(?:[.,]\d{1,2})?/g) || []).map(num).filter((v) => v > 0);
+    if (!vals.length) { toast('Keine Preise erkannt'); return; }
+    S.sales[k] = S.sales[k] || []; vals.forEach((p) => S.sales[k].push({ id: uid(), d: today(), p, src }));
+    save(); toast(vals.length + ' Verkauf/Verkäufe gespeichert'); render();
+  },
+  delSale: (d) => { const it = S.items.find((i) => i.id === V.card); const k = salesKey(it); S.sales[k] = (S.sales[k] || []).filter((s) => s.id !== d.sid); save(); render(); },
+  saveItem: () => {
+    const it = S.items.find((i) => i.id === V.card);
+    it.buy = num($('#fBuy').value); it.qty = Math.max(1, parseInt($('#fQty').value, 10) || 1); it.val = num($('#fVal').value); it.note = $('#fNote').value.trim();
+    save(); toast('Gespeichert'); render();
+  },
+  delItem: () => sheet(`<h2>Karte entfernen?</h2><button class="btn danger" data-act="delItemYes">Entfernen</button><button class="btn sec" data-act="closeSheet">Abbrechen</button>`),
+  delItemYes: () => { const id = V.card; S.items = S.items.filter((i) => i.id !== id); delete photos[id]; idb.del('photos', id); save(); closeSheet(); go({ card: null }); },
+  shoot: () => $('#cam').click(),
+  pick: (d) => { const c = coll(S.set.lastColl); SC.pick = allCards(c).find((x) => x.k === d.k); SC.auto = false; render(); },
+  scGrade: (d) => { SC.grade = d.g; render(); },
+  scReset: () => { SC = null; render(); },
+  scAdd: async () => {
+    const c = coll(S.set.lastColl); const pk = Object.assign({}, SC.pick); if (!pk.name && SC.ai && SC.ai.name) pk.name = SC.ai.name;
+    if (c.kind === 'custom') {
+      c.checklist = c.checklist || []; const row = c.checklist.find((r) => String(r.no) === String(pk.no));
+      if (row) { if (!row.name && pk.name) row.name = pk.name; } else { c.checklist.push({ no: String(pk.no), name: pk.name || '' }); c.checklist.sort((a, b) => (parseInt(a.no.replace(/\D/g, ''), 10) || 0) - (parseInt(b.no.replace(/\D/g, ''), 10) || 0)); c.total = c.checklist.length; }
+    }
+    const it = addItem(c, pk, SC.grade, num($('#scBuy').value), Math.max(1, parseInt($('#scQty').value, 10) || 1), SC.photo);
+    if (SC.ai && SC.ai.parallel) { it.note = SC.ai.parallel; save(); }
+    toast('„' + it.name + '“ hinzugefügt'); SC = null; render();
+    if (c.kind === 'pokemon') { try { await fetchPrice(c, it.k); save(); } catch (e) {} }
+  },
+  refreshAll: async () => {
+    const keys = []; const seen = new Set();
+    S.items.forEach((it) => { const c = coll(it.c); if (c && c.kind === 'pokemon' && !seen.has(it.k)) { seen.add(it.k); keys.push([c, it.k]); } });
+    if (!keys.length) { toast('Keine Pokémon-Karten zum Aktualisieren'); return; }
+    toast('Aktualisiere ' + keys.length + ' Preise…'); await refreshPrices(keys); toast('Preise aktualisiert'); render();
+  },
+  missPrices: async () => {
+    const c = coll(V.coll); const own = new Set(S.items.filter((i) => i.c === c.id).map((i) => i.k));
+    const keys = (c.cards || []).filter((x) => !own.has(x.k) && !(S.prices[x.k] && S.prices[x.k].upd === today())).map((x) => [c, x.k]);
+    await refreshPrices(keys); render();
+  },
+  exportData: async () => {
+    const data = JSON.stringify({ app: 'whiteheadcollection', v: 1, at: new Date().toISOString(), state: Object.assign({}, S, { set: Object.assign({}, S.set, { aiKey: '' }) }), photos }, null, 0);
+    const blob = new Blob([data], { type: 'application/json' }); const name = 'whiteheadcollection-backup-' + today() + '.json';
+    const file = new File([blob], name, { type: 'application/json' });
+    if (navigator.canShare && navigator.canShare({ files: [file] })) { try { await navigator.share({ files: [file], title: name }); return; } catch (e) { if (e.name === 'AbortError') return; } }
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+  },
+  importData: () => $('#imp').click(),
+  aiSave: () => { S.set.aiKey = $('#aiKey').value.trim(); S.set.aiModel = $('#aiModel').value.trim() || 'gpt-5-mini'; save(); toast(S.set.aiKey ? 'KI-Erkennung aktiv' : 'Gespeichert'); render(); },
+  aiDel: () => { S.set.aiKey = ''; save(); toast('Schlüssel entfernt'); render(); },
+  toggleOcr: () => { S.set.ocr = !S.set.ocr; save(); render(); },
+  wipe: () => sheet(`<h2>Alles löschen?</h2><div class="mute">Alle Kollektionen, Karten, Fotos und Preise auf diesem Gerät werden gelöscht. Vorher ein Backup machen!</div><button class="btn danger" data-act="wipeYes">Alles löschen</button><button class="btn sec" data-act="closeSheet">Abbrechen</button>`),
+  wipeYes: async () => { S = { colls: [], items: [], prices: {}, sales: {}, snaps: [], wish: [], set: { ocr: true, lang: 'de', lastColl: null } }; Object.keys(photos).forEach((k) => delete photos[k]); await idb.tx('photos', 'readwrite', (s) => s.clear()); save(); closeSheet(); go({ tab: 'home' }); }
+};
+let SC_PRESET = null;
+async function handlePhotoWrap(f) { const pre = SC_PRESET; SC_PRESET = null; if (pre) { SC = { photo: await shrink(f, 800, 0.82), grade: 'Raw', cands: [pre], pick: pre, status: '', auto: false }; render(); return; } return handlePhoto(f); }
+function addItem(c, x, grade, buy, qty, photo) {
+  const it = { id: uid(), c: c.id, k: x.k, no: String(x.no), name: x.name || ('#' + x.no), img: x.img || '', grade: grade || 'Raw', buy: buy || null, qty: qty || 1, val: null, at: today() };
+  S.items.push(it); if (photo) { photos[it.id] = photo; idb.put('photos', it.id, photo).catch(() => toast('Foto konnte nicht gespeichert werden')); }
+  save(); return it;
+}
+async function importData(f) {
+  try {
+    const d = JSON.parse(await f.text()); if (!/^(kartensammlung|whiteheadcollection)$/.test(d.app) || !d.state) throw 0;
+    const key = S.set.aiKey; S = Object.assign({ colls: [], items: [], prices: {}, sales: {}, snaps: [], wish: [], set: {} }, d.state); S.set = S.set || {}; if (key && !S.set.aiKey) S.set.aiKey = key;
+    for (const [k, v] of Object.entries(d.photos || {})) { photos[k] = v; await idb.put('photos', k, v); }
+    await idb.put('kv', 'state', S); toast('Backup geladen'); go({ tab: 'home' });
+  } catch (e) { toast('Datei ist kein gültiges Backup'); }
+}
+
+/* ---------- Einkaufsliste ---------- */
+function wishVal(w) { const c = coll(w.c); if (!c) return null; return c.kind === 'pokemon' ? (S.prices[w.k]?.v ?? null) : estimate(w.k); }
+function addWish(c, x, extra) {
+  if (S.wish.some((w) => w.k === x.k && !w.done)) return false;
+  S.wish.push(Object.assign({ id: uid(), c: c ? c.id : null, k: x.k, no: String(x.no || ''), name: x.name || ('#' + x.no), img: x.img || '', max: null, note: '', done: false, paid: null, at: today() }, extra || {}));
+  return true;
+}
+function wishRow(w) {
+  const c = coll(w.c); const mv = wishVal(w); const img = imgUrl(w.img);
+  const over = w.max && mv && mv > w.max;
+  return `<div class="it ${w.done ? 'done' : ''}"><button class="chk ${w.done ? 'on' : ''}" data-act="${w.done ? 'wishUndo' : 'wishBuy'}" data-id="${w.id}" aria-label="${w.done ? 'Als offen markieren' : 'Als gekauft markieren'}">${w.done ? '✓' : ''}</button>
+  <button data-act="wishEdit" data-id="${w.id}" class="row" style="flex:1;text-align:left;gap:10px">${img ? `<img class="thumb" style="width:36px;height:50px" loading="lazy" src="${esc(img)}" alt="">` : ''}
+  <span style="flex:1"><b style="font-size:14px">${esc(w.name)}</b><br><span class="small mute">${c ? esc(c.name) + (w.no ? ' · #' + esc(w.no) : '') : 'ohne Kollektion'}${w.note ? ' · ' + esc(w.note) : ''}</span></span>
+  <span style="text-align:right" class="small">${w.done ? `<b>${eur(w.paid)}</b><br><span class="mute">bezahlt</span>` : `<b class="${over ? 'down' : ''}">${mv != null ? eur(mv) : '–'}</b><br><span class="mute">${w.max ? 'max ' + eur(w.max) : 'Markt'}</span>`}</span></button></div>`;
+}
+function viewListe() {
+  const open = S.wish.filter((w) => !w.done); const done = S.wish.filter((w) => w.done);
+  const mv = open.reduce((a, w) => a + (wishVal(w) || 0), 0); const lim = open.reduce((a, w) => a + (w.max || 0), 0); const spent = done.reduce((a, w) => a + (w.paid || 0), 0);
+  const groups = {}; open.forEach((w) => { (groups[w.c || '_'] = groups[w.c || '_'] || []).push(w); });
+  const g = Object.entries(groups).map(([cid, ws]) => `<h3 style="font-size:15px;margin-top:6px">${cid === '_' ? 'Ohne Kollektion' : esc(coll(cid)?.name || 'Kollektion')} <span class="mute small">(${ws.length})</span></h3><div class="list">${ws.sort((a, b) => (parseInt(a.no, 10) || 0) - (parseInt(b.no, 10) || 0)).map(wishRow).join('')}</div>`).join('');
+  return `<div class="row sb"><div><div class="small mute">Für Messen &amp; Börsen</div><h1>Einkaufsliste</h1></div><button class="btn sm" data-act="wishNew">+ Karte</button></div>
+  <div class="box"><div class="stat" style="border:0;padding:0"><div><span>Offen</span><b>${open.length}</b></div><div><span>Marktwert</span><b>${eur(mv)}</b></div><div><span>Mein Limit</span><b>${lim ? eur(lim) : '–'}</b></div><div><span>Ausgegeben</span><b>${eur(spent)}</b></div></div></div>
+  ${S.wish.length ? `<div class="row"><button class="btn sec sm" data-act="wishShare">Liste teilen / kopieren</button></div>` : ''}
+  ${open.length ? g : `<div class="box empty">Keine offenen Karten.<br><br>Im Katalog eine fehlende Karte antippen → „Auf Einkaufsliste“, oder oben „+ Karte“ für alles andere.</div>`}
+  ${done.length ? `<div class="row sb" style="margin-top:8px"><h3 style="font-size:15px">Gekauft (${done.length})</h3><button class="small" style="color:var(--acc)" data-act="wishClear">Gekaufte entfernen</button></div><div class="list">${done.map(wishRow).join('')}</div>` : ''}`;
+}
+let WB = { grade: 'Raw' };
+const wishActs = {
+  wishOne: async (d) => { const c = coll(V.coll); const x = allCards(c).find((y) => y.k === d.k); if (addWish(c, x)) { save(); toast('Auf die Einkaufsliste gesetzt'); } closeSheet(); render(); if (c.kind === 'pokemon' && !S.prices[x.k]) { try { await fetchPrice(c, x.k); save(); render(); } catch (e) {} } },
+  wishAllMissing: async () => {
+    const c = coll(V.coll); const own = new Set(S.items.filter((i) => i.c === c.id).map((i) => i.k));
+    let n = 0; allCards(c).filter((x) => !own.has(x.k)).forEach((x) => { if (addWish(c, x)) n++; });
+    save(); toast(n ? n + ' Karten auf die Einkaufsliste gesetzt' : 'Alle fehlenden stehen schon drauf');
+    if (c.kind === 'pokemon') { const keys = (c.cards || []).filter((x) => !own.has(x.k) && !S.prices[x.k]).map((x) => [c, x.k]); if (keys.length) { await refreshPrices(keys); render(); } }
+  },
+  wishNew: () => {
+    const opts = '<option value="">– ohne Kollektion –</option>' + S.colls.map((c) => `<option value="${c.id}">${esc(c.name)}</option>`).join('');
+    sheet(`<h2>Karte auf die Liste</h2><label class="f">Kollektion<select id="wC">${opts}</select></label>
+    <div class="row"><label class="f" style="width:100px">Nummer<input id="wNo" placeholder="z. B. 5"></label><label class="f" style="flex:1">Name<input id="wName" placeholder="leer = aus Katalog"></label></div>
+    <div class="row"><label class="f" style="flex:1">Max. Preis €<input id="wMax" inputmode="decimal" placeholder="optional"></label><label class="f" style="flex:1">Notiz<input id="wNote" placeholder="z. B. nur PSA 10"></label></div>
+    <button class="btn" data-act="wishNewSave">Hinzufügen</button>`);
+  },
+  wishNewSave: () => {
+    const c = coll($('#wC').value); const no = $('#wNo').value.trim(); let name = $('#wName').value.trim();
+    let x = null;
+    if (c && no) x = allCards(c).find((y) => String(y.no).replace(/^0+/, '') === no.replace(/^0+/, ''));
+    if (!x) { if (!name && !no) { toast('Name oder Nummer eingeben'); return; } x = { k: c ? (c.kind === 'pokemon' ? 'free:' + uid() : cardKey(c, no || uid())) : 'free:' + uid(), no, name, img: '' }; }
+    if (name) x = Object.assign({}, x, { name });
+    if (!addWish(c, x, { max: num($('#wMax').value), note: $('#wNote').value.trim() })) { toast('Steht schon auf der Liste'); return; }
+    save(); closeSheet(); render();
+  },
+  wishEdit: (d) => {
+    const w = S.wish.find((x) => x.id === d.id);
+    sheet(`<h2>${esc(w.name)}</h2><div class="small mute">${esc(coll(w.c)?.name || 'ohne Kollektion')}${w.no ? ' · #' + esc(w.no) : ''} · Marktwert ${eur(wishVal(w))}</div>
+    <div class="row"><label class="f" style="flex:1">Max. Preis €<input id="eMax" inputmode="decimal" value="${w.max ? String(w.max).replace('.', ',') : ''}"></label><label class="f" style="flex:1">Notiz<input id="eNote" value="${esc(w.note)}"></label></div>
+    <button class="btn" data-act="wishEditSave" data-id="${w.id}">Speichern</button><button class="btn danger" data-act="wishDel" data-id="${w.id}">Von der Liste entfernen</button>`);
+  },
+  wishEditSave: (d) => { const w = S.wish.find((x) => x.id === d.id); w.max = num($('#eMax').value); w.note = $('#eNote').value.trim(); save(); closeSheet(); render(); },
+  wishDel: (d) => { S.wish = S.wish.filter((x) => x.id !== d.id); save(); closeSheet(); render(); },
+  wishBuy: (d) => {
+    const w = S.wish.find((x) => x.id === d.id); const c = coll(w.c); const sug = w.max || wishVal(w); WB = { grade: 'Raw', id: w.id };
+    sheet(`<h2>Gekauft: ${esc(w.name)}</h2><label class="f">Bezahlt €<input id="bPaid" inputmode="decimal" value="${sug ? String(Math.round(sug * 100) / 100).replace('.', ',') : ''}"></label>
+    ${c ? `<div class="small mute">Zustand</div><div class="chips" id="bGr">${GRADES.map((g) => `<button class="${g === 'Raw' ? 'on' : ''}" data-act="wbGrade" data-g="${g}">${g}</button>`).join('')}</div><div class="small mute">Wird direkt in „${esc(c.name)}“ eingetragen.</div>` : ''}
+    <button class="btn" data-act="wishBuySave">Kauf speichern</button>`);
+  },
+  wbGrade: (d) => { WB.grade = d.g; document.querySelectorAll('#bGr button').forEach((b) => b.classList.toggle('on', b.dataset.g === d.g)); },
+  wishBuySave: async () => {
+    const w = S.wish.find((x) => x.id === WB.id); const c = coll(w.c); w.paid = num($('#bPaid').value); w.done = true;
+    if (c) { const it = addItem(c, { k: w.k, no: w.no, name: w.name, img: w.img }, WB.grade, w.paid, 1, null); w.item = it.id; }
+    save(); closeSheet(); toast('Gekauft ✓'); render();
+    if (c && c.kind === 'pokemon' && !String(w.k).startsWith('free:')) { try { await fetchPrice(c, w.k); save(); } catch (e) {} }
+  },
+  wishUndo: (d) => {
+    const w = S.wish.find((x) => x.id === d.id); w.done = false; w.paid = null;
+    if (w.item) { S.items = S.items.filter((i) => i.id !== w.item); w.item = null; }
+    save(); toast('Wieder offen'); render();
+  },
+  wishClear: () => { S.wish = S.wish.filter((w) => !w.done); save(); render(); },
+  wishShare: async () => {
+    const open = S.wish.filter((w) => !w.done); const by = {};
+    open.forEach((w) => { const n = coll(w.c)?.name || 'Sonstiges'; (by[n] = by[n] || []).push(w); });
+    const txt = 'Einkaufsliste – WhiteHeadCollection\n' + Object.entries(by).map(([n, ws]) => '\n' + n + '\n' + ws.map((w) => '☐ ' + (w.no ? '#' + w.no + ' ' : '') + w.name + (w.max ? ' (max ' + eur(w.max) + ')' : '') + (w.note ? ' – ' + w.note : '')).join('\n')).join('\n');
+    try { if (navigator.share) { await navigator.share({ text: txt }); return; } } catch (e) { if (e.name === 'AbortError') return; }
+    try { await navigator.clipboard.writeText(txt); toast('Liste kopiert'); } catch (e) { sheet(`<h2>Liste</h2><textarea style="min-height:260px">${esc(txt)}</textarea>`); }
+  }
+};
+Object.assign(ACT, wishActs);
+
+/* ---------- Profil ---------- */
+function viewProfil() {
+  const n = S.items.length; const ph = Object.keys(photos).length;
+  return `<button class="back" data-tab="home">${ICON.back}Sammlung</button><h1>Einstellungen &amp; Daten</h1>
+  <div class="box col"><b>Speicher</b><div class="small mute">${S.colls.length} Kollektionen · ${n} Einträge · ${ph} Fotos. Alles liegt nur auf diesem Gerät. Mach regelmäßig ein Backup (z. B. in iCloud Drive speichern).</div>
+  <div class="row"><button class="btn" style="flex:1" data-act="exportData">Backup speichern</button><button class="btn sec" style="flex:1" data-act="importData">Backup laden</button></div></div>
+  <div class="box col"><b>KI-Erkennung (OpenAI)</b><div class="small mute">Optional. Mit API-Schlüssel erkennt die App Karten per KI (Set, Nummer, Name, Parallel) – kostet pro Scan einen Bruchteil eines Cents über dein OpenAI-API-Konto. Der Schlüssel bleibt nur auf diesem Gerät. ${S.set.aiKey ? '<span class="up">✓ aktiv</span>' : ''}</div>
+  <label class="f">API-Schlüssel<input id="aiKey" type="password" autocomplete="off" placeholder="sk-…" value="${esc(S.set.aiKey || '')}"></label>
+  <label class="f">Modell<input id="aiModel" autocomplete="off" value="${esc(S.set.aiModel || 'gpt-5-mini')}"></label>
+  <div class="row"><button class="btn" style="flex:1" data-act="aiSave">Speichern</button>${S.set.aiKey ? '<button class="btn danger" data-act="aiDel">Entfernen</button>' : ''}</div></div>
+  <div class="box col"><div class="row sb"><span><b>Texterkennung ohne KI</b><br><span class="small mute">Kostenlos im Browser; wird genutzt, wenn kein KI-Schlüssel gesetzt ist oder die KI ausfällt</span></span><button class="btn sm ${S.set.ocr ? '' : 'sec'}" data-act="toggleOcr">${S.set.ocr ? 'An' : 'Aus'}</button></div></div>
+  <div class="box col small mute"><b style="color:var(--ink);font-size:14px">Datenquellen</b>Pokémon-Kataloge &amp; Preise: TCGdex (Cardmarket-Daten, kostenlos). Topps/eigene: Median deiner letzten 5 eingetragenen Verkäufe je Zustand. Sammlungswert wird einmal täglich gespeichert, sobald du die App öffnest.</div>
+  <div class="box col small mute"><b style="color:var(--ink);font-size:14px">Als App installieren</b>WhiteHeadCollection in Safari öffnen: Teilen-Knopf → „Zum Home-Bildschirm“.</div>
+  <button class="btn danger" data-act="wipe">Alle Daten löschen</button>`;
+}
+
+/* ---------- Start ---------- */
+(async () => {
+  try {
+    await idb.open();
+    const st = await idb.get('kv', 'state'); if (st) S = Object.assign(S, st, { set: Object.assign(S.set, st.set || {}) }); S.wish = S.wish || [];
+    Object.assign(photos, await idb.all('photos'));
+    if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+  } catch (e) { toast('Lokaler Speicher nicht verfügbar – Daten werden nicht gespeichert'); }
+  snapshot(); save(); render();
+  setTimeout(() => { const sp = $('#splash'); if (sp) sp.remove(); }, 2300);
+})();
+}
+</script>
+</body>
+</html>
