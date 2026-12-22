@@ -61,6 +61,22 @@ nav .fab{width:58px;height:58px;margin-top:-24px;border-radius:29px;background:v
 .sheetbg{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:20;display:flex;align-items:flex-end;justify-content:center}
 .sheet{background:#141418;border-top:1px solid var(--line);border-radius:22px 22px 0 0;width:100%;max-width:640px;max-height:calc(100vh - var(--st) - 12px);max-height:calc(100dvh - var(--st) - 12px);overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:12px 18px calc(24px + var(--sb));display:flex;flex-direction:column;gap:12px}
 .grip{width:40px;height:5px;border-radius:3px;background:#3A404C;align-self:center}
+.seg{display:flex;gap:4px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:4px}
+.seg button{flex:1;height:44px;border-radius:10px;color:var(--mute);font-weight:600;font-size:15px}
+.seg button.on{background:var(--acc);color:var(--accInk)}
+.ibtn{width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:#C9CDD4;display:flex;align-items:center;justify-content:center;flex:none;padding:0}
+.ibtn.on{border-color:var(--acc);color:var(--acc)}
+.ov{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 10px;align-items:start}
+@media(min-width:520px){.ov{grid-template-columns:repeat(5,minmax(0,1fr))}}
+.ov>button{text-align:left;padding:0;display:block;width:100%}
+.ov .pic{display:block;aspect-ratio:5/7;border-radius:9px;background:#222630;border:1px solid rgba(255,255,255,.14);position:relative;overflow:hidden}
+.ov .pic img{width:100%;height:100%;object-fit:cover;display:block}
+.ov .no{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:6px;text-align:center;color:var(--mute);font-weight:600;font-size:12px;overflow-wrap:anywhere}
+.ov .bd{position:absolute;left:5px;top:5px;background:var(--bg);border-radius:6px;padding:2px 6px;font-weight:600;font-size:11px}
+.ov .mu{position:absolute;right:5px;bottom:5px;background:var(--acc);color:var(--accInk);border-radius:6px;padding:2px 6px;font-weight:700;font-size:11px}
+.ov .nm{display:block;font-weight:600;font-size:13px;margin-top:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ov .pr{display:flex;justify-content:space-between;align-items:baseline;gap:4px;font-weight:700;font-size:13px}
+.ov .pr span{font-size:11px;font-weight:600;white-space:nowrap}
 .chips{display:flex;gap:6px;flex-wrap:wrap}
 .chips button{height:36px;padding:0 12px;border-radius:10px;border:1px solid var(--line2);color:#C9CDD4;font-size:13px;font-weight:500}
 .chips button.on{border-color:var(--acc);background:rgba(92,200,200,.12);color:var(--acc);font-weight:600}
@@ -96,7 +112,7 @@ svg.chart{width:100%;height:100px;display:block}
 <input type="file" id="imp" accept="application/json,.json" hidden>
 <script>
 {
-const APP_VERSION = '2026-12-12e';
+const APP_VERSION = '2026-12-22a';
 const API = 'https://api.tcgdex.net/v2/';
 const OCR_SRC = 'https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js';
 const GRADES = ['Raw', 'PSA 10', 'PSA 9', 'PSA 8', 'BGS 9.5', 'CGC 10', 'SGC 10', 'Andere'];
@@ -152,6 +168,7 @@ const ICON = {
   list: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 5h16M4 12h16M4 19h10"/></svg>',
   scan: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2"/><circle cx="12" cy="12" r="3.5"/></svg>',
   trend: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg>',
+  cards: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="6" width="11" height="15" rx="2"/><path d="M8 3h10a2 2 0 0 1 2 2v13"/></svg>',
   user: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>',
   cart: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 4h2l2.4 11h11l2-8H6.3"/><circle cx="9" cy="19.5" r="1.5"/><circle cx="17" cy="19.5" r="1.5"/></svg>',
   gear: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg>',
@@ -178,7 +195,43 @@ const totalValue = (items = S.items) => items.reduce((a, it) => a + itemValue(it
 function snapshot() {
   const v = Math.round(totalValue() * 100) / 100; const d = today();
   const last = S.snaps[S.snaps.length - 1];
-  if (last && last.d === d) last.v = v; else S.snaps.push({ d, v });
+  const r = (x) => Math.round(x * 100) / 100; const e = { d, v, p: r(totalValue(segItems('pkm'))), s: r(totalValue(segItems('sport'))) };
+  if (last && last.d === d) Object.assign(last, e); else S.snaps.push(e);
+}
+const isPkm = (it) => coll(it.c)?.kind === 'pokemon';
+const segItems = (seg) => S.items.filter((it) => isPkm(it) === (seg === 'pkm'));
+function valueSrc(it) {
+  if (it.val > 0) return 'manuell';
+  if (isPkm(it) && it.grade === 'Raw' && S.prices[it.k]) return 'Cardmarket';
+  if (estimate(salesKey(it)) != null) return 'Verkäufe';
+  return it.buy ? 'Kaufpreis' : '';
+}
+// Preisänderung in % über 30 Tage, null wenn es keinen Vergleichswert gibt
+function change30(it) {
+  const src = valueSrc(it); const cut = daysAgo(30);
+  if (src === 'Cardmarket') {
+    const p = S.prices[it.k]; const h = p.hist || []; if (h.length < 2) return null;
+    const before = h.filter((x) => x.d <= cut); const ref = before.length ? before[before.length - 1] : h[0];
+    return ref.v ? ((p.v - ref.v) / ref.v) * 100 : null;
+  }
+  if (src === 'Verkäufe') {
+    const all = (S.sales[salesKey(it)] || []).slice().sort((a, b) => b.d.localeCompare(a.d)); const first = all[all.length - 1].d;
+    if (all[0].d === first) return null;
+    let old = all.filter((x) => x.d <= cut); if (!old.length) old = all.filter((x) => x.d === first);
+    const ref = median(old.slice(0, 5).map((x) => x.p)); return ref ? ((unitValue(it) - ref) / ref) * 100 : null;
+  }
+  return null;
+}
+const chgTag = (v) => (v == null || Math.abs(v) < 0.5) ? '' : `<span class="${v > 0 ? 'up' : 'down'}">${v > 0 ? '▲' : '▼'} ${Math.round(Math.abs(v))} %</span>`;
+const photoCache = {};
+function photoUrl(id) { // Fotos als Blob-Adresse, damit auch große Sammlungen flüssig bleiben
+  const src = photos[id]; if (!src) return '';
+  const c = photoCache[id]; if (c && c.src === src) return c.url;
+  if (c) URL.revokeObjectURL(c.url);
+  try {
+    const [head, b64] = src.split(','); const bin = atob(b64); const a = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) a[i] = bin.charCodeAt(i);
+    const url = URL.createObjectURL(new Blob([a], { type: head.slice(5).split(';')[0] })); photoCache[id] = { src, url }; return url;
+  } catch (e) { return src; }
 }
 function salesKey(it) { return it.k + (it.grade !== 'Raw' ? '|' + it.grade : ''); }
 
@@ -193,11 +246,12 @@ async function loadSets(lang) {
 async function loadSetCards(c) {
   const s = await getJSON(API + c.lang + '/sets/' + c.setId);
   c.cards = (s.cards || []).map((x) => ({ k: x.id, no: x.localId, name: x.name, img: x.image || '' }));
-  c.total = c.cards.length; c.logo = s.logo || c.logo || '';
+  c.total = c.cards.length; c.logo = s.logo || c.logo || ''; c.year = (s.releaseDate || '').slice(0, 4);
   save();
 }
 async function fetchPrice(c, k) {
   const d = await getJSON(API + c.lang + '/cards/' + k);
+  S.info = S.info || {}; S.info[k] = { t: (d.types && d.types[0]) || d.category || '', d: today() };
   const cm = d.pricing && d.pricing.cardmarket;
   if (!cm) return null;
   const v = cm.trend ?? cm.avg ?? cm['trend-holo'] ?? cm['avg-holo'] ?? cm.avg30;
@@ -232,14 +286,25 @@ function inRange(pts, r) { const lim = { '7T': 7, '30T': 30, '90T': 90, '1J': 36
 
 /* ---------- Navigation ---------- */
 let V = { tab: 'home', range: '30T', filter: 'all', q: '' };
-function go(o) { V = Object.assign({}, V, o); render(); window.scrollTo(0, 0); if (V.tab === 'liste' && !V.card) refreshWish(false); }
+let autoAt = '';
+async function autoPrices() { // einmal am Tag die Preise der eigenen Pokémon-Karten holen
+  if (autoAt === today()) return; autoAt = today();
+  const seen = new Set(); const tasks = [];
+  S.items.forEach((it) => { const c = coll(it.c); if (!c || c.kind !== 'pokemon' || seen.has(it.k)) return; seen.add(it.k); if (S.info?.[it.k]?.d !== today()) tasks.push(() => fetchPrice(c, it.k)); });
+  S.colls.forEach((c) => { if (c.kind === 'pokemon' && c.year == null && S.items.some((i) => i.c === c.id)) tasks.push(async () => { c.year = ((await getJSON(API + c.lang + '/sets/' + c.setId)).releaseDate || '').slice(0, 4); }); });
+  if (!tasks.length) return;
+  await pool(tasks, 4); save();
+  const busy = V.card || $('#sheet').innerHTML || /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName || '');
+  if (!busy && (V.tab === 'home' || V.tab === 'karten')) render();
+}
+function go(o) { V = Object.assign({}, V, o); render(); window.scrollTo(0, 0); if (V.tab === 'liste' && !V.card) refreshWish(false); if (V.tab === 'home' || V.tab === 'karten') autoPrices(); }
 function renderNav() {
   const b = (t, label, ic) => `<button data-tab="${t}" class="${V.tab === t ? 'on' : ''}">${ic}${label}</button>`;
-  $('#nav').innerHTML = b('home', 'Sammlung', ICON.grid) + b('katalog', 'Katalog', ICON.list) +
-    `<button class="fab" data-tab="scan" aria-label="Karte scannen">${ICON.scan}</button>` + b('liste', 'Liste', ICON.cart) + b('markt', 'Markt', ICON.trend);
+  $('#nav').innerHTML = b('home', 'Sammlung', ICON.trend) + b('karten', 'Karten', ICON.cards) +
+    `<button class="fab" data-tab="scan" aria-label="Karte scannen">${ICON.scan}</button>` + b('katalog', 'Katalog', ICON.list) + b('liste', 'Liste', ICON.cart);
 }
 document.addEventListener('click', (e) => {
-  const t = e.target.closest('[data-tab]'); if (t) { go({ tab: t.dataset.tab, coll: null, card: null }); return; }
+  const t = e.target.closest('[data-tab]'); if (t) { go({ tab: t.dataset.tab, coll: null, card: null, q: '', qOpen: false, lim: 0 }); return; }
   const a = e.target.closest('[data-act]'); if (a) { e.preventDefault(); ACT[a.dataset.act] && ACT[a.dataset.act](a.dataset, a, e); }
 });
 document.addEventListener('input', (e) => {
@@ -249,7 +314,7 @@ document.addEventListener('input', (e) => {
 
 function render() {
   renderNav();
-  const v = V.card ? viewCard() : V.tab === 'home' ? viewHome() : V.tab === 'katalog' ? (V.coll ? viewSet() : viewColls()) : V.tab === 'scan' ? viewScan() : V.tab === 'markt' ? viewMarkt() : V.tab === 'liste' ? viewListe() : viewProfil();
+  const v = V.card ? viewCard() : V.tab === 'home' ? viewHome() : V.tab === 'katalog' ? (V.coll ? viewSet() : viewColls()) : V.tab === 'scan' ? viewScan() : V.tab === 'karten' ? viewKarten() : V.tab === 'liste' ? viewListe() : viewProfil();
   $('#app').innerHTML = '<div class="wrap">' + v + '</div>';
 }
 
@@ -269,20 +334,25 @@ function viewHome() {
   const pts = inRange(S.snaps, V.range); const tv = totalValue();
   const ch = pts.length > 1 ? tv - pts[0].v : 0; const chp = pts.length > 1 && pts[0].v > 0 ? (ch / pts[0].v) * 100 : 0;
   const n = S.items.reduce((a, i) => a + (i.qty || 1), 0);
-  const movers = S.items.map((it) => {
-    const p = S.prices[it.k]; if (!p || p.hist.length < 2) return null;
-    const ref = p.hist.find((h) => h.d >= daysAgo(30)) || p.hist[0]; if (!ref.v) return null;
-    return { it, ch: ((p.v - ref.v) / ref.v) * 100 };
-  }).filter((x) => x && Math.abs(x.ch) > 0.1).sort((a, b) => Math.abs(b.ch) - Math.abs(a.ch)).slice(0, 4);
+  const seen = new Set();
+  const movers = S.items.map((it) => ({ it, ch: change30(it) })).filter((x) => x.ch != null && Math.abs(x.ch) >= 0.5).sort((a, b) => Math.abs(b.ch) - Math.abs(a.ch)).filter((x) => { const k = salesKey(x.it); if (seen.has(k)) return false; seen.add(k); return true; }).slice(0, 5);
+  const top = S.items.slice().sort((a, b) => unitValue(b) - unitValue(a)).slice(0, 3);
+  const upd = S.items.map((it) => isPkm(it) && S.prices[it.k]?.upd).filter(Boolean).sort().pop();
+  const segBox = (seg, label, f) => {
+    const its = segItems(seg); const cnt = its.reduce((a, i) => a + (i.qty || 1), 0); const old = S.snaps.filter((x) => x[f] > 0 && x.d >= daysAgo(30)); const v = totalValue(its);
+    const ref = old.length > 1 ? ((v - old[0][f]) / old[0][f]) * 100 : null;
+    return `<button class="box" style="flex:1;text-align:left" data-act="openSeg" data-s="${seg}"><span class="row sb" style="font-weight:600;font-size:14px">${label}${chev}</span><span class="num" style="display:block;font-size:21px;font-weight:700;margin-top:2px">${eur(v)}</span><span class="row sb small mute">${cnt} Karte${cnt === 1 ? '' : 'n'}<b>${chgTag(ref)}</b></span></button>`;
+  };
   const rbtn = ['7T', '30T', '90T', '1J', 'Alle'].map((r) => `<button class="${V.range === r ? 'on' : ''}" data-act="range" data-r="${r}">${r}</button>`).join('');
   return `<div class="row sb"><div class="row" style="gap:10px"><img src="logo.png" alt="WhiteHeadCollection" width="40" height="40" style="width:40px;height:40px;border-radius:50%;flex:none"><h1 style="font-size:22px;white-space:nowrap">Sammlung</h1></div>
   <div class="row" style="gap:6px"><button class="btn sec sm" style="white-space:nowrap" data-act="refreshAll">↻ Preise</button><button class="btn sec sm" data-tab="profil" aria-label="Einstellungen und Backup">${ICON.gear}</button></div></div>
-  <div class="box col"><div class="small mute">Gesamtwert · ${n} Karten</div><div class="row" style="align-items:baseline;flex-wrap:wrap"><span class="num" style="font-size:34px;font-weight:700">${eur(tv)}</span>
+  <div class="box col"><div class="small mute">Gesamtwert · ${n} Karte${n === 1 ? '' : 'n'}${upd ? ' · Preise vom ' + fmtD(upd) : ''}</div><div class="row" style="align-items:baseline;flex-wrap:wrap"><span class="num" style="font-size:34px;font-weight:700">${eur(tv)}</span>
   ${pts.length > 1 ? `<span class="${ch >= 0 ? 'up' : 'down'}" style="font-weight:600;font-size:14px">${ch >= 0 ? '+' : ''}${eur(ch)} (${pct(chp)})</span>` : ''}</div>
   ${chart(pts, ch >= 0 ? '#3DD68C' : '#FF8A7A')}<div class="pills" style="background:none;border:0;padding:0">${rbtn}</div></div>
-  <div class="row sb"><h2>Kollektionen</h2><a href="#" data-act="newColl" style="font-weight:600;font-size:14px">+ Neu</a></div>
-  ${S.colls.length ? `<div class="col" style="gap:10px">${S.colls.map(collRow).join('')}<button class="btn sec" data-act="newColl">+ Neue Kollektion</button></div>` : `<div class="box empty">Noch keine Kollektion.<br><br><button class="btn" data-act="newColl">Erste Kollektion anlegen</button></div>`}
-  ${movers.length ? `<h2>Top-Bewegungen · 30T</h2><div class="grid" style="grid-template-columns:repeat(2,minmax(0,1fr))">${movers.map((m) => `<button class="box" style="text-align:left" data-act="openCard" data-id="${m.it.id}"><div style="font-weight:600;font-size:13px">${esc(m.it.name)}</div><div class="small mute">${esc(coll(m.it.c)?.name || '')} · ${esc(m.it.no)}</div><div class="${m.ch >= 0 ? 'up' : 'down'}" style="font-weight:700;margin-top:4px">${pct(m.ch)}</div></button>`).join('')}</div>` : ''}`;
+  ${n ? `<div class="row">${segBox('pkm', 'Pokémon', 'p')}${segBox('sport', 'Sport', 's')}</div>` : ''}
+  ${!S.colls.length ? `<div class="box empty">Noch keine Kollektion.<br><br><button class="btn" data-act="newColl">Erste Kollektion anlegen</button></div>` : !n ? `<div class="box empty">Noch keine Karten. Tippe unten auf den Scan-Knopf oder hake Karten im Katalog ab.</div>` : ''}
+  ${n ? `<div><h2>Marktpreise · 30 Tage</h2>${movers.length ? movers.map((m) => `<button class="row" style="width:100%;min-height:48px;padding:0;text-align:left;border-bottom:1px solid #1E222A" data-act="openCard" data-id="${m.it.id}"><span style="flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"><b style="font-weight:600;font-size:14px">${esc(m.it.name)}</b> <span class="small mute">${esc(coll(m.it.c)?.name || '')}</span></span><span style="font-size:14px">${eur(unitValue(m.it))}</span><b style="font-size:14px;min-width:58px;text-align:right">${chgTag(m.ch)}</b></button>`).join('') : '<div class="small mute" style="margin-top:6px">Änderungen erscheinen, sobald Preise von mehreren Tagen vorliegen.</div>'}</div>
+  <div class="row sb" style="margin-bottom:-6px"><h2>Wertvollste Karten</h2><button data-tab="karten" style="color:var(--acc);font-weight:600;font-size:14px;min-height:44px;padding:0">Alle Karten</button></div><div class="ov" style="grid-template-columns:repeat(3,minmax(0,1fr))">${top.map(ovTile).join('')}</div>` : ''}`;
 }
 
 /* ---------- Kollektionen / Katalog ---------- */
@@ -335,14 +405,75 @@ function viewSet() {
   <div class="row" style="margin-top:6px"><button class="btn sec sm" data-act="editColl">Kollektion bearbeiten</button></div>`;
 }
 
-/* ---------- Markt ---------- */
-function viewMarkt() {
+/* ---------- Karten (Gesamtübersicht) ---------- */
+const OV_SORT = ['Wert', 'Zuletzt dazu', 'Name', 'Jahr'];
+const OV_GROUP = { pkm: ['Nichts', 'Wertklasse', 'Typ', 'Set'], sport: ['Nichts', 'Spieler', 'Team', 'Wertklasse', 'Jahr'] };
+function ov(seg) { // gemerkte Einstellung je Bereich
+  const o = S.set.ov = S.set.ov || { seg: segItems('pkm').length || !segItems('sport').length ? 'pkm' : 'sport' };
+  o.pkm = o.pkm || { view: 'grid', sort: 'Wert', group: 'Nichts', show: 'Alle' }; o.sport = o.sport || { view: 'grid', sort: 'Wert', group: 'Spieler', show: 'Alle' };
+  return o[seg || o.seg];
+}
+function itemMeta(it, teams) {
+  const c = coll(it.c); const nm = c?.name || '';
+  if (c?.kind === 'pokemon') return { year: c.year || '', type: S.info?.[it.k]?.t || '', set: nm };
+  if (c && !teams[c.id]) { teams[c.id] = {}; allCards(c).forEach((x) => { teams[c.id][x.k] = x.team || ''; }); }
+  const id = (c?.catId || '') + ' ' + nm;
+  const sport = /-f1-|\bF1\b|formel|formula|turbo attax/i.test(id) ? 'Formel 1' : /ucc|uefa|champions|bundesliga|match attax|fu(ß|ss)ball|soccer|merlin/i.test(id) ? 'Fußball' : 'Andere';
+  return { year: (nm.match(/\b(?:19|20)\d\d(?:[-\/]\d\d)?\b/) || [''])[0], team: (c && teams[c.id][it.k]) || '', sport, set: nm };
+}
+function ovTile(it) {
+  const img = photoUrl(it.id) || imgUrl(it.img);
+  return `<button data-act="openCard" data-id="${it.id}"><span class="pic">${img ? `<img loading="lazy" decoding="async" src="${esc(img)}" alt="">` : `<span class="no">#${esc(it.no)}</span>`}${it.grade !== 'Raw' ? `<span class="bd">${esc(it.grade)}</span>` : ''}${it.qty > 1 ? `<span class="mu">${it.qty}×</span>` : ''}</span><span class="nm">${esc(it.name)}</span><span class="pr">${valueSrc(it) ? eur(unitValue(it)) : '<span class="mute">kein Preis</span>'}${chgTag(change30(it))}</span></button>`;
+}
+function ovRow(it) {
+  const img = photoUrl(it.id) || imgUrl(it.img); const src = valueSrc(it);
+  return `<button class="it" data-act="openCard" data-id="${it.id}">${img ? `<img class="thumb" loading="lazy" decoding="async" src="${esc(img)}" alt="">` : '<span class="thumb"></span>'}<span style="flex:1"><b style="font-size:15px">${esc(it.name)}</b><br><span class="small mute">${esc([coll(it.c)?.name, '#' + it.no, it.variant, it.grade, it.qty > 1 ? it.qty + '×' : ''].filter(Boolean).join(' · '))}</span></span><span style="text-align:right;flex:none"><b>${src ? eur(unitValue(it)) : '–'}</b><br><span class="small mute">${src || 'kein Preis'} ${chgTag(change30(it))}</span></span></button>`;
+}
+function ovData() {
+  const seg = (ov(), S.set.ov.seg); const o = ov(); const teams = {};
+  let rows = segItems(seg).map((it, i) => ({ it, i, m: itemMeta(it, teams), v: unitValue(it) }));
+  const kinds = seg === 'sport' ? [...new Set(rows.map((r) => r.m.sport))].sort() : [];
+  if (o.show !== 'Alle' && !kinds.includes(o.show)) o.show = 'Alle';
+  if (o.show !== 'Alle') rows = rows.filter((r) => r.m.sport === o.show);
   const q = V.q.trim().toLowerCase();
-  let its = S.items.slice().sort((a, b) => itemValue(b) - itemValue(a));
-  if (q) its = its.filter((i) => (i.name + ' ' + i.no + ' ' + (coll(i.c)?.name || '')).toLowerCase().includes(q));
-  return `<h1>Markt</h1><div class="small mute">Alle deiner Karten, nach Wert sortiert. Pokémon: Cardmarket-Trend. Topps: Median deiner letzten 5 eingetragenen Verkäufe.</div>
-  <input id="q" type="search" placeholder="Karte suchen" value="${esc(V.q)}">
-  <div class="list">${its.map(itemRow).join('') || '<div class="empty">Noch keine Karten. Tippe auf den Scan-Knopf.</div>'}</div>`;
+  if (q) rows = rows.filter((r) => [r.it.name, r.it.no, r.m.set, r.m.team, r.m.type, r.it.variant, r.it.grade].join(' ').toLowerCase().includes(q));
+  rows.sort({ Wert: (a, b) => b.v - a.v, 'Zuletzt dazu': (a, b) => b.i - a.i, Name: (a, b) => a.it.name.localeCompare(b.it.name, 'de'), Jahr: (a, b) => b.m.year.localeCompare(a.m.year) || b.v - a.v }[o.sort] || (() => 0));
+  const sum = (rs) => rs.reduce((t, r) => t + r.v * (r.it.qty || 1), 0); const cnt = (rs) => rs.reduce((t, r) => t + (r.it.qty || 1), 0);
+  const key = { Wertklasse: (r) => r.v >= 100 ? 'Über 100 €' : r.v >= 20 ? '20 bis 100 €' : r.v > 0 ? 'Unter 20 €' : 'Ohne Preis', Typ: (r) => r.m.type || 'Ohne Typ', Set: (r) => r.m.set, Spieler: (r) => r.it.name, Team: (r) => r.m.team || 'Ohne Team', Jahr: (r) => r.m.year || 'Ohne Jahr' }[o.group];
+  let groups = [{ name: '', rows }];
+  if (key) {
+    const map = new Map(); rows.forEach((r) => { const k = key(r); if (!map.has(k)) map.set(k, []); map.get(k).push(r); });
+    groups = [...map].map(([name, rs]) => ({ name, rows: rs }));
+    if (o.group === 'Spieler' || o.group === 'Team') {
+      const one = groups.filter((g) => cnt(g.rows) === 1);
+      if (one.length > 1) { const ids = new Set(one.map((g) => g.rows[0])); groups = groups.filter((g) => cnt(g.rows) > 1); groups.push({ name: 'Einzelne Karten', last: true, rows: rows.filter((r) => ids.has(r)) }); }
+    }
+    const bands = ['Über 100 €', '20 bis 100 €', 'Unter 20 €', 'Ohne Preis'];
+    groups.sort((a, b) => (a.last ? 1 : 0) - (b.last ? 1 : 0) || (o.group === 'Wertklasse' ? bands.indexOf(a.name) - bands.indexOf(b.name) : o.group === 'Jahr' ? (b.name.startsWith('Ohne') ? '' : b.name).localeCompare(a.name.startsWith('Ohne') ? '' : a.name) : sum(b.rows) - sum(a.rows)));
+  }
+  return { seg, o, kinds, groups, sum, cnt, rows };
+}
+function viewKarten() {
+  const d = ovData(); const { o } = d; const lim = V.lim || 150; let left = lim;
+  const n = (x) => segItems(x).reduce((a, i) => a + (i.qty || 1), 0);
+  const body = d.groups.map((g) => {
+    if (left <= 0) return ''; const part = g.rows.slice(0, left); left -= part.length;
+    return `<section>${g.name ? `<div class="row sb" style="align-items:baseline;padding:4px 0 8px"><h2 style="font-size:16px">${esc(g.name)} <span class="mute" style="font:400 13px Inter,sans-serif">${d.cnt(g.rows)} Karte${d.cnt(g.rows) === 1 ? '' : 'n'}</span></h2><span class="mute" style="font-size:13px;font-weight:600;white-space:nowrap">${eur(d.sum(g.rows))}</span></div>` : ''}${o.view === 'list' ? `<div class="list">${part.map((r) => ovRow(r.it)).join('')}</div>` : `<div class="ov">${part.map((r) => ovTile(r.it)).join('')}</div>`}</section>`;
+  }).join('');
+  const label = (o.group === 'Nichts' ? o.sort : o.group + ', dann ' + o.sort) + (o.show !== 'Alle' ? ' · ' + o.show : '');
+  return `<div class="row sb" style="align-items:baseline"><h1>Karten</h1><span class="num" style="font-size:20px;font-weight:700">${eur(d.sum(d.rows))}</span></div>
+  <div class="seg"><button class="${d.seg === 'pkm' ? 'on' : ''}" aria-pressed="${d.seg === 'pkm'}" data-act="ovSeg" data-s="pkm">Pokémon · ${n('pkm')}</button><button class="${d.seg === 'sport' ? 'on' : ''}" aria-pressed="${d.seg === 'sport'}" data-act="ovSeg" data-s="sport">Sport · ${n('sport')}</button></div>
+  <div class="row" style="gap:8px"><button class="ibtn" style="flex:1;justify-content:flex-start;gap:8px;padding:0 12px;color:var(--ink);font-size:14px;font-weight:500" data-act="ovOrder"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#5CC8C8" stroke-width="2" style="flex:none" aria-hidden="true"><path d="M7 4v16M3 16l4 4 4-4M17 20V4M13 8l4-4 4 4"/></svg><span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(label)}</span></button>
+  <button class="ibtn ${V.qOpen ? 'on' : ''}" data-act="ovSearch" aria-label="Suchen"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></button>
+  <button class="ibtn" data-act="ovView" aria-label="${o.view === 'list' ? 'Rasteransicht' : 'Listenansicht'}">${o.view === 'list' ? '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><rect x="14" y="14" width="6" height="6" rx="1"/></svg>' : '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>'}</button></div>
+  ${V.qOpen ? `<input id="q" type="search" placeholder="Name, Set, Team oder Nummer" value="${esc(V.q)}">` : ''}
+  ${d.rows.length ? body : `<div class="box empty">${V.q ? 'Keine Karte gefunden.' : 'Hier sind noch keine Karten. Tippe unten auf den Scan-Knopf oder hake Karten im Katalog ab.'}</div>`}
+  ${d.rows.length > lim ? `<button class="btn sec" data-act="ovMore">Weitere ${Math.min(150, d.rows.length - lim)} von ${d.rows.length - lim} anzeigen</button>` : ''}`;
+}
+function ovSheet() {
+  const d = ovData(); const { o } = d;
+  const row = (title, f, items) => `<div class="col"><span class="small mute" style="font-size:13px;font-weight:600">${title}</span><div class="chips" style="gap:8px">${items.map((x) => `<button class="${o[f] === x ? 'on' : ''}" aria-pressed="${o[f] === x}" style="height:44px;font-size:14px" data-act="ovSet" data-f="${f}" data-v="${esc(x)}">${esc(x)}</button>`).join('')}</div></div>`;
+  sheet(`<h2 style="font-size:21px">Karten ordnen</h2>${row('Reihenfolge', 'sort', OV_SORT)}${row('Zusammenfassen nach', 'group', OV_GROUP[d.seg])}${d.kinds.length > 1 ? row('Anzeigen', 'show', ['Alle', ...d.kinds]) : ''}<button class="btn" style="height:50px" data-act="closeSheet">${d.cnt(d.rows)} Karte${d.cnt(d.rows) === 1 ? '' : 'n'} anzeigen</button>`);
 }
 function itemRow(it) {
   const c = coll(it.c); const img = photos[it.id] || imgUrl(it.img);
@@ -668,8 +799,15 @@ const ACT = {
   },
   addDirect: async (d) => { const c = coll(V.coll); const x = allCards(c).find((y) => y.k === d.k); const it = addItem(c, x, 'Raw', null, 1, null); closeSheet(); go({ card: it.id }); if (c.kind === 'pokemon') { try { await fetchPrice(c, x.k); save(); render(); } catch (e) {} } },
   scanFor: (d) => { const c = coll(V.coll); S.set.lastColl = c.id; const x = allCards(c).find((y) => y.k === d.k); closeSheet(); SC = null; go({ tab: 'scan', coll: null }); SC_PRESET = x; $('#cam').click(); },
-  openCard: (d) => go({ card: d.id }),
-  closeCard: () => go({ card: null }),
+  openCard: (d) => { closeSheet(); V.back = window.scrollY; go({ card: d.id }); },
+  closeCard: () => { const y = V.back || 0; go({ card: null, back: 0 }); window.scrollTo(0, y); },
+  openSeg: (d) => { ov(); S.set.ov.seg = d.s; save(); go({ tab: 'karten', q: '', qOpen: false, lim: 0 }); },
+  ovSeg: (d) => { ov(); S.set.ov.seg = d.s; save(); go({ q: '', qOpen: false, lim: 0 }); },
+  ovOrder: () => ovSheet(),
+  ovSet: (d) => { ov()[d.f] = d.v; V.lim = 0; save(); render(); ovSheet(); },
+  ovView: () => { const o = ov(); o.view = o.view === 'list' ? 'grid' : 'list'; save(); render(); },
+  ovSearch: () => { V.qOpen = !V.qOpen; V.q = ''; render(); if (V.qOpen) $('#q')?.focus(); },
+  ovMore: () => { V.lim = (V.lim || 150) + 150; render(); },
   grade: (d) => { const it = S.items.find((i) => i.id === V.card); it.grade = d.g; save(); render(); },
   swapImg: () => { const it = S.items.find((i) => i.id === V.card); const big = imgUrl(it.img, 'high'); sheet(`<img class="hero" src="${esc(big)}" alt=""><button class="btn sec" data-act="closeSheet">Schließen</button>`); },
   priceOne: async () => { const it = S.items.find((i) => i.id === V.card); try { await fetchPrice(coll(it.c), it.k); save(); toast('Preis aktualisiert'); } catch (e) { toast('Kein Preis verfügbar'); } render(); },
@@ -897,7 +1035,7 @@ function viewProfil() {
     Object.assign(photos, await idb.all('photos'));
     if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
   } catch (e) { toast('Lokaler Speicher nicht verfügbar – Daten werden nicht gespeichert'); }
-  snapshot(); save(); render();
+  snapshot(); save(); render(); autoPrices();
   setTimeout(() => { const sp = $('#splash'); if (sp) { sp.classList.add('gone'); sp.remove(); } }, 2300);
 })();
 }
